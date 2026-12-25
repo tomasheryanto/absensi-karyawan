@@ -38,7 +38,6 @@
 </head>
 <body>
 
-<!-- 1. HALAMAN LOGIN -->
 <div class="card-box" id="view-login">
   <h4>Sistem Absensi</h4>
   <div class="subtitle">Masuk menggunakan ID dan Password</div>
@@ -54,7 +53,6 @@
   <div id="login-msg" class="msg-error"></div>
 </div>
 
-<!-- 2. HALAMAN REGISTRASI WAJAH -->
 <div class="card-box hidden" id="view-register-face">
   <h5>Registrasi Wajah</h5>
   <div class="subtitle">Halo <b id="reg-nama"></b>, daftarkan wajah Anda terlebih dahulu.</div>
@@ -66,7 +64,6 @@
   <button class="btn btn-outline" onclick="logout()">Keluar</button>
 </div>
 
-<!-- 3. HALAMAN ABSENSI KARYAWAN (MULTI-SESI + LIVENESS + GPS) -->
 <div class="card-box hidden" id="view-absensi">
   <h5>Halo, <span id="abs-nama"></span></h5>
   <div class="subtitle">
@@ -100,8 +97,8 @@
 </div>
 
 <script>
-  const API_URL = 'https://' + 'https://google.com';
-  const MODEL_URL = 'https://' + 'cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
+  const API_URL = 'https://script.' + 'https://google.com' + 'AKfycbySo0PGDu9hkbP95Qz-ajhje_X2sgFkXe7LPfsRGOOJzOecuAmqtf_LGIkp7MXbns7v/exec';
+  const MODEL_URL = 'https://cdn.jsdelivr.' + 'net/npm/@vladmandic/face-api@1.7.13/model';
 
   let currentUser = null;
   let modelsLoaded = false;
@@ -239,12 +236,13 @@
     ambilLokasiGPS();
     await muatStatusSesi();
     await startCamera('video-abs');
-const ok = await loadFaceModels('liveness-status');
-if (ok) {
-mulaiDeteksiWajahDanKedipan();
-}
-}
-function ambilLokasiGPS() {
+    const ok = await loadFaceModels('liveness-status');
+    if (ok) {
+      mulaiDeteksiWajahDanKedipan();
+    }
+  }
+
+  function ambilLokasiGPS() {
 const gpsBox = document.getElementById('gps-status');
 if (!navigator.geolocation) {
 gpsBox.className = 'alert alert-danger';
@@ -256,7 +254,7 @@ pos => {
 currentCoords.lat = pos.coords.latitude;
 currentCoords.lng = pos.coords.longitude;
 gpsBox.className = 'alert alert-success';
-gpsBox.innerText = GPS Terkunci: ${currentCoords.lat.toFixed(5)}, ${currentCoords.lng.toFixed(5)};
+gpsBox.innerText = 'GPS Terkunci: ' + currentCoords.lat.toFixed(5) + ', ' + currentCoords.lng.toFixed(5);
 cekKelayakanAbsen();
 },
 err => {
@@ -275,17 +273,17 @@ document.getElementById('abs-sesi').innerText = res.sesiBerikutnya;
 const btn = document.getElementById('btn-submit-absen');
 if (res.mode === 'CHECK_IN') {
 btn.className = 'btn btn-success';
-btn.innerText = CHECK-IN (Sesi ke-${res.sesiBerikutnya});
+btn.innerText = 'CHECK-IN (Sesi ke-' + res.sesiBerikutnya + ')';
 } else {
 btn.className = 'btn btn-warning';
-btn.innerText = CHECK-OUT (Sesi ke-${res.sesiBerikutnya});
+btn.innerText = 'CHECK-OUT (Sesi ke-' + res.sesiBerikutnya + ')';
 }
 const tbody = document.getElementById('tabel-riwayat');
 if (res.riwayat.length === 0) {
 tbody.innerHTML = 'Belum ada absensi hari ini';
 } else {
 tbody.innerHTML = res.riwayat.map(r =>
-<tr><td>Sesi ${r.sesiKe}</td><td>${r.jamMasuk}</td><td>${r.jamKeluar}</td></tr>
+'Sesi ' + r.sesiKe + '' + r.jamMasuk + '' + r.jamKeluar + ''
 ).join('');
 }
 }
@@ -348,11 +346,7 @@ cekKelayakanAbsen();
 }
 function cekKelayakanAbsen() {
 const btn = document.getElementById('btn-submit-absen');
-if (isFaceMatched && isBlinkDetected && currentCoords.lat !== null && statusAbsen !== null) {
-btn.disabled = false;
-} else {
-btn.disabled = true;
-}
+btn.disabled = !(isFaceMatched && isBlinkDetected && currentCoords.lat !== null && statusAbsen !== null);
 }
 async function kirimAbsensi() {
 const btn = document.getElementById('btn-submit-absen');
