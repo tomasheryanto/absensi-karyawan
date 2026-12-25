@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Absensi Pintar & Tracking</title>
+  <title>Absensi Pintar & Visit Plan</title>
   <style>
     * { box-sizing: border-box; }
     body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 16px; color: #333; }
-    .card-box { max-width: 520px; margin: 20px auto; background: #fff; padding: 24px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .card-box { max-width: 540px; margin: 20px auto; background: #fff; padding: 24px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
     .card-admin { max-width: 980px; }
     h4, h5 { margin: 0 0 6px 0; text-align: center; font-size: 20px; }
     .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 18px; }
@@ -36,6 +36,7 @@
     .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #e9ecef; }
     .badge-mobile { background: #cff4fc; color: #055160; }
     .badge-kantor { background: #d1e7dd; color: #0f5132; }
+    .badge-aktif { background: #fff3cd; color: #664d03; }
     .table-wrap { overflow-x: auto; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border: 1px solid #dee2e6; padding: 8px; text-align: center; }
@@ -43,18 +44,19 @@
     .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
     .filter-item { flex: 1; min-width: 140px; }
     #map-admin { width: 100%; height: 380px; border-radius: 10px; border: 1px solid #ccc; margin-top: 10px; z-index: 1; }
+    #map-plan-picker { width: 100%; height: 220px; border-radius: 8px; border: 1px solid #ccc; margin-top: 8px; z-index: 1; }
     .tabs { display: flex; gap: 8px; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn { padding: 8px 16px; border: none; border-radius: 8px; background: #e9ecef; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .tab-btn { padding: 8px 14px; border: none; border-radius: 8px; background: #e9ecef; font-weight: bold; cursor: pointer; font-size: 12px; }
     .tab-btn.active { background: #0d6efd; color: #fff; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .panel-box { border: 1px solid #dee2e6; border-radius: 10px; padding: 16px; background: #fafafa; }
+    .panel-box { border: 1px solid #dee2e6; border-radius: 10px; padding: 14px; background: #fafafa; margin-bottom: 12px; }
     .row-2 { display: flex; gap: 8px; }
     .row-2 > div { flex: 1; }
     #area-cetak-laporan { background: #fff; padding: 14px; border-radius: 10px; border: 1px solid #e2e8f0; }
     .report-header { border-bottom: 2px solid #0d6efd; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .pin-nomor { background: #0d6efd; color: #fff; border: 2px solid #fff; border-radius: 50%; width: 22px; height: 22px; line-height: 18px; text-align: center; font-size: 11px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
     .leaflet-tooltip { font-size: 11px; font-weight: bold; padding: 2px 6px; }
-    .cal-box { margin-top: 18px; padding-top: 14px; border-top: 2px solid #e9ecef; }
+    .cal-box { margin-top: 16px; padding-top: 12px; border-top: 2px solid #e9ecef; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
     .cal-head { text-align: center; font-weight: bold; font-size: 11px; padding: 5px; background: #e9ecef; border-radius: 5px; }
     .cal-cell { min-height: 76px; border: 1px solid #dee2e6; border-radius: 7px; padding: 4px; background: #fff; font-size: 10px; transition: 0.15s; }
@@ -67,6 +69,9 @@
     .cal-tag-in { display: block; background: #198754; color: #fff; border-radius: 3px; padding: 1px 3px; margin-bottom: 2px; font-size: 9px; font-weight: bold; }
     .cal-tag-out { display: block; background: #dc3545; color: #fff; border-radius: 3px; padding: 1px 3px; margin-bottom: 2px; font-size: 9px; font-weight: bold; }
     .cal-tag-miss { display: block; background: #fd7e14; color: #fff; border-radius: 3px; padding: 1px 3px; margin-bottom: 2px; font-size: 9px; font-weight: bold; }
+    .search-results { border: 1px solid #ccc; border-radius: 6px; max-height: 140px; overflow-y: auto; background: #fff; margin-top: 4px; }
+    .search-item { padding: 7px 10px; font-size: 12px; border-bottom: 1px solid #eee; cursor: pointer; }
+    .search-item:hover { background: #f0f7ff; }
     @media print {
       body { background: #fff; padding: 0; }
       .no-print { display: none !important; }
@@ -78,7 +83,7 @@
 <body>
 
 <div class="card-box" id="view-login">
-  <h4>Sistem Absensi</h4>
+  <h4>Sistem Absensi & Visit Plan</h4>
   <div class="subtitle">Masuk menggunakan ID dan Password</div>
   <div class="form-group">
     <label>User ID</label>
@@ -110,31 +115,42 @@
     Sesi ke-<span id="abs-sesi" class="badge">1</span>
   </div>
 
-  <div id="gps-status" class="alert alert-info">Mengambil titik koordinat GPS...</div>
-  <div id="liveness-status" class="alert alert-warning">Menyiapkan kamera & AI...</div>
-
-  <div class="video-container">
-    <video id="video-abs" autoplay muted playsinline></video>
+  <div class="tabs">
+    <button id="utab-btn-absen" class="tab-btn active" onclick="gantiTabUser('absen')">Absensi & Kamera</button>
+    <button id="utab-btn-plan" class="tab-btn" onclick="gantiTabUser('plan')">Rencana Kunjungan (Plan)</button>
+    <button id="utab-btn-kal" class="tab-btn" onclick="gantiTabUser('kal')">Kalender Saya</button>
   </div>
 
-  <button id="btn-submit-absen" class="btn btn-success" disabled onclick="kirimAbsensi()">
-    Verifikasi Selesai - Klik untuk Absen
-  </button>
-  <button class="btn btn-outline" onclick="logout()">Logout</button>
+  <div id="user-tab-absen">
+    <div id="plan-banner" class="alert alert-info">Memeriksa rencana kunjungan hari ini...</div>
+    <div id="gps-status" class="alert alert-info">Mengambil titik koordinat GPS...</div>
+    <div id="liveness-status" class="alert alert-warning">Menyiapkan kamera & AI...</div>
 
-  <div class="table-wrap">
-    <strong style="font-size: 13px;">Riwayat Sesi Hari Ini:</strong>
-    <table>
-      <thead>
-        <tr><th>Sesi</th><th>Masuk</th><th>Keluar</th></tr>
-      </thead>
-      <tbody id="tabel-riwayat">
-        <tr><td colspan="3">Memuat...</td></tr>
-      </tbody>
-    </table>
+    <div class="video-container">
+      <video id="video-abs" autoplay muted playsinline></video>
+    </div>
+
+    <button id="btn-submit-absen" class="btn btn-success" disabled onclick="kirimAbsensi()">
+      Verifikasi Selesai - Klik untuk Absen
+    </button>
+
+    <div class="table-wrap">
+      <strong style="font-size: 13px;">Riwayat Sesi Hari Ini:</strong>
+      <table>
+        <thead>
+          <tr><th>Sesi</th><th>Masuk</th><th>Keluar</th></tr>
+        </thead>
+        <tbody id="tabel-riwayat">
+          <tr><td colspan="3">Memuat...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
-  <div class="cal-box" id="user-cal-section"></div>
+  <div id="user-tab-plan" class="hidden"></div>
+  <div id="user-tab-kal" class="hidden"></div>
+
+  <button class="btn btn-outline" style="margin-top: 14px;" onclick="logout()">Logout</button>
 </div>
 
 <div class="card-box card-admin hidden" id="view-admin">
@@ -143,12 +159,7 @@
     <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
   </div>
 
-  <div class="tabs no-print">
-    <button id="tab-btn-monitor" class="tab-btn active" onclick="gantiTabAdmin('monitor')">Monitoring & Laporan Visual</button>
-    <button id="tab-btn-kalender" class="tab-btn" onclick="gantiTabAdmin('kalender')">Kalender Absensi Bulanan</button>
-    <button id="tab-btn-users" class="tab-btn" onclick="gantiTabAdmin('users')">Kelola Karyawan & Radius Lokasi</button>
-  </div>
-
+  <div class="tabs no-print" id="admin-tabs-bar"></div>
   <div id="admin-tab-monitor"></div>
   <div id="admin-tab-kalender" class="hidden"></div>
   <div id="admin-tab-users" class="hidden"></div>
@@ -160,28 +171,24 @@ const API_URL = [
   '/script.',
   'google.com',
   '/macros/s/',
-  'AKfycbySo0PGDu9hkbP95Qz-ajhje_X2sgFkXe7LPfsRGOOJzOecuAmqtf_LGIkp7MXbns7v',
-  '/exec'
+'AKfycbySo0PGDu9hkbP95Qz-ajhje_X2sgFkXe7LPfsRGOOJzOecuAmqtf_LGIkp7MXbns7v',
+'/exec'
 ].join('');
-
 const CDN_FACE = [
-  'https:/',
-  '/cdn.jsdelivr.',
-  'net/npm/@vladmandic/face-api@1.7.13'
+'https:/',
+'/cdn.jsdelivr.',
+'net/npm/@vladmandic/face-api@1.7.13'
 ].join('');
-
 const CDN_LEAFLET = [
-  'https:/',
-  '/unpkg.',
-  'com/leaflet@1.9.4/dist'
+'https:/',
+'/unpkg.',
+'com/leaflet@1.9.4/dist'
 ].join('');
-
 const CDN_CANVAS = [
-  'https:/',
-  '/cdn.jsdelivr.',
-  'net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
+'https:/',
+'/cdn.jsdelivr.',
+'net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
 ].join('');
-
 let currentUser = null;
 let modelsLoaded = false;
 let videoStream = null;
@@ -194,6 +201,8 @@ let isBlinkDetected = false;
 let isFaceMatched = false;
 let leafletMap = null;
 let mapLayerGroup = null;
+let planPickerMap = null;
+let planPickerMarker = null;
 let lastAdminData = null;
 function el(tag, props, children) {
 const node = document.createElement(tag);
@@ -215,18 +224,61 @@ el('label', { innerText: labelText }),
 el('input', inputProps)
 ]);
 }
-function bangunUIUserKalender() {
-const sec = document.getElementById('user-cal-section');
-if (!sec || sec.children.length > 0) return;
+function bangunUIUserTabs() {
+const planTab = document.getElementById('user-tab-plan');
+if (planTab && planTab.children.length === 0) {
+const boxForm = el('div', { className: 'panel-box' }, [
+el('strong', { style: 'font-size:14px;display:block;margin-bottom:8px;', innerText: 'Buat Rencana Kunjungan (Visit Plan)' }),
+buatInputGroup('Tanggal Kunjungan', { type: 'date', id: 'plan-tgl' }),
+el('div', { className: 'form-group' }, [
+el('label', { innerText: 'Cari Nama Lokasi / Gedung / Alamat' }),
+el('div', { className: 'row-2' }, [
+el('input', { type: 'text', id: 'plan-cari-q', placeholder: 'Contoh: Mall Taman Anggrek Jakarta' }),
+el('button', { className: 'btn btn-primary btn-sm', innerText: 'Cari', onclick: cariLokasiPlan })
+]),
+el('div', { id: 'plan-search-res', className: 'search-results hidden' })
+]),
+buatInputGroup('Nama Tempat Tujuan', { type: 'text', id: 'plan-nama-tujuan', placeholder: 'Contoh: PT Maju Jaya / Toko Cabang A' }),
+el('div', { className: 'row-2' }, [
+buatInputGroup('Latitude Tujuan', { type: 'number', step: 'any', id: 'plan-lat', value: '0' }),
+buatInputGroup('Longitude Tujuan', { type: 'number', step: 'any', id: 'plan-lng', value: '0' })
+]),
+buatInputGroup('Radius Toleransi Check-In (Meter)', { type: 'number', id: 'plan-radius', value: '150' }),
+el('div', { style: 'font-size:11px;color:#555;margin-bottom:4px;', innerText: 'Klik peta di bawah untuk menggeser titik tujuan secara manual:' }),
+el('div', { id: 'map-plan-picker' }),
+el('div', { className: 'row-2', style: 'margin-top:8px;' }, [
+el('button', { className: 'btn btn-outline btn-sm', innerText: 'Pakai GPS Saya Saat Ini', onclick: isiGpsKePlan }),
+el('button', { className: 'btn btn-success btn-sm', innerText: '+ Simpan ke Rencana', onclick: simpanVisitPlanBaru })
+])
+]);
+planTab.appendChild(boxForm);
+const tblPlan = el('div', { className: 'table-wrap' }, [
+el('strong', { style: 'font-size:13px;', innerText: 'Daftar Rencana Kunjungan Hari Ini (Urutan Wajib IN -> OUT):' }),
+el('table', {}, [
+el('thead', {}, [el('tr', {}, ['Urutan', 'Tujuan', 'Radius', 'Status', 'Aksi'].map(h => el('th', { innerText: h })))]),
+el('tbody', { id: 'tabel-user-plans' }, [el('tr', {}, [el('td', { colspan: '5', innerText: 'Memuat...' })])])
+])
+]);
+planTab.appendChild(tblPlan);
+}
+const kalTab = document.getElementById('user-tab-kal');
+if (kalTab && kalTab.children.length === 0) {
 const headerRow = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;' }, [
 el('strong', { style: 'font-size:13px;', innerText: 'Kalender Kehadiran Saya:' }),
 el('input', { type: 'month', id: 'user-kal-bulan', style: 'width:auto;padding:5px 8px;font-size:12px;', onchange: muatKalenderUser })
 ]);
-sec.appendChild(headerRow);
-sec.appendChild(el('div', { id: 'user-kal-summary', className: 'alert alert-info', style: 'font-size:12px;padding:7px;', innerText: 'Memuat kalender...' }));
-sec.appendChild(el('div', { id: 'user-wadah-kalender' }));
+kalTab.appendChild(headerRow);
+kalTab.appendChild(el('div', { id: 'user-kal-summary', className: 'alert alert-info', style: 'font-size:12px;padding:7px;', innerText: 'Memuat kalender...' }));
+kalTab.appendChild(el('div', { id: 'user-wadah-kalender' }));
+}
 }
 function bangunUIAdmin() {
+const tabsBar = document.getElementById('admin-tabs-bar');
+if (tabsBar && tabsBar.children.length === 0) {
+tabsBar.appendChild(el('button', { id: 'tab-btn-monitor', className: 'tab-btn active', innerText: 'Monitoring & Laporan Visual', onclick: () => gantiTabAdmin('monitor') }));
+tabsBar.appendChild(el('button', { id: 'tab-btn-kalender', className: 'tab-btn', innerText: 'Kalender Absensi Bulanan', onclick: () => gantiTabAdmin('kalender') }));
+tabsBar.appendChild(el('button', { id: 'tab-btn-users', className: 'tab-btn', innerText: 'Kelola Karyawan & Radius Lokasi', onclick: () => gantiTabAdmin('users') }));
+}
 const mon = document.getElementById('admin-tab-monitor');
 if (mon && mon.children.length === 0) {
 const fBar = el('div', { className: 'filter-bar no-print' }, [
@@ -261,8 +313,15 @@ el('thead', {}, [el('tr', {}, ['ID', 'Nama', 'Sesi', 'Masuk', 'Keluar', 'Durasi'
 el('tbody', { id: 'tabel-admin' }, [el('tr', {}, [el('td', { colspan: '7', innerText: 'Memuat...' })])])
 ])
 ]);
+const tblPlanAdmin = el('div', { className: 'table-wrap', style: 'margin-top:16px;' }, [
+el('strong', { style: 'font-size:13px;', innerText: 'B. Rencana Kunjungan Karyawan (Visit Plan):' }),
+el('table', {}, [
+el('thead', {}, [el('tr', {}, ['ID', 'Nama', 'Urutan', 'Tujuan', 'Koordinat', 'Radius', 'Status'].map(h => el('th', { innerText: h })))]),
+el('tbody', { id: 'tabel-admin-plans' }, [el('tr', {}, [el('td', { colspan: '7', innerText: 'Memuat...' })])])
+])
+]);
 const tblRute = el('div', { className: 'table-wrap', style: 'margin-top:16px;' }, [
-el('strong', { style: 'font-size:13px;', innerText: 'B. Timeline Riwayat Perpindahan Lokasi (Tracking):' }),
+el('strong', { style: 'font-size:13px;', innerText: 'C. Timeline Riwayat Perpindahan Lokasi (Tracking):' }),
 el('table', {}, [
 el('thead', {}, [el('tr', {}, [
 el('th', { innerText: 'Urutan' }), el('th', { innerText: 'Waktu' }), el('th', { innerText: 'ID / Nama' }),
@@ -276,6 +335,7 @@ repHeader,
 el('strong', { style: 'font-size:13px;', innerText: 'Peta Lokasi Absen (IN/OUT), Radius & Urutan Titik Rute:' }),
 el('div', { id: 'map-admin' }),
 tblAbs,
+tblPlanAdmin,
 tblRute
 ]);
 mon.appendChild(area);
@@ -302,7 +362,7 @@ el('div', { className: 'row-2' }, [
 buatInputGroup('Latitude Target', { type: 'number', step: 'any', id: 'new-lat', value: '0' }),
 buatInputGroup('Longitude Target', { type: 'number', step: 'any', id: 'new-lng', value: '0' })
 ]),
-buatInputGroup('Radius (Meter) - Isi 0 jika Mobile/Bebas', { type: 'number', id: 'new-radius', value: '0' }),
+buatInputGroup('Radius (Meter) - Isi 0 jika Wajib Visit Plan / Mobile', { type: 'number', id: 'new-radius', value: '0' }),
 el('button', { className: 'btn btn-outline btn-sm', style: 'margin-bottom:6px;', innerText: 'Isi GPS Lokasi Saya', onclick: () => isiGpsForm('new') }),
 el('button', { className: 'btn btn-success', innerText: 'Simpan Karyawan Baru', onclick: simpanKaryawanBaru })
 ]);
@@ -313,10 +373,10 @@ el('div', { className: 'row-2' }, [
 buatInputGroup('Latitude Target', { type: 'number', step: 'any', id: 'edit-lat', value: '0' }),
 buatInputGroup('Longitude Target', { type: 'number', step: 'any', id: 'edit-lng', value: '0' })
 ]),
-buatInputGroup('Radius (Meter) - Isi 0 jika Mobile/Bebas', { type: 'number', id: 'edit-radius', value: '0' }),
+buatInputGroup('Radius (Meter) - Isi 0 jika Wajib Visit Plan / Mobile', { type: 'number', id: 'edit-radius', value: '0' }),
 el('div', { className: 'row-2', style: 'margin-bottom:6px;' }, [
 el('button', { className: 'btn btn-outline btn-sm', innerText: 'Ambil GPS Sekarang', onclick: () => isiGpsForm('edit') }),
-el('button', { className: 'btn btn-warning btn-sm', innerText: 'Set Bebas / Mobile (0m)', onclick: setModeBebas })
+el('button', { className: 'btn btn-warning btn-sm', innerText: 'Set Mode Visit Plan (0m)', onclick: setModeBebas })
 ]),
 el('button', { className: 'btn btn-primary', innerText: 'Update Lokasi Karyawan', onclick: simpanUpdateLokasiUser })
 ]);
@@ -483,7 +543,11 @@ btn.disabled = false; btn.innerText = 'Masuk';
 }
 function startCamera(videoElementId) {
 const video = document.getElementById(videoElementId);
-return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+video.style.filter = 'brightness(1.22) contrast(1.12)';
+return navigator.mediaDevices.getUserMedia({
+video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+audio: false
+})
 .then(stream => {
 videoStream = stream;
 video.srcObject = stream;
@@ -513,7 +577,8 @@ async function daftarkanWajah() {
 const btn = document.getElementById('btn-capture-face');
 const video = document.getElementById('video-reg');
 btn.disabled = true; btn.innerText = 'Memindai Wajah...';
-const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
+const detection = await faceapi.detectSingleFace(video, detectorOpts)
 .withFaceLandmarks().withFaceDescriptor();
 if (!detection) {
 alert('Wajah tidak terdeteksi! Pastikan cahaya terang.');
@@ -542,17 +607,30 @@ Math.sin(dLon / 2) * Math.sin(dLon / 2);
 const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 return Math.round(R * c);
 }
+function gantiTabUser(tabName) {
+['absen', 'plan', 'kal'].forEach(t => {
+document.getElementById('user-tab-' + t).classList.add('hidden');
+document.getElementById('utab-btn-' + t).classList.remove('active');
+});
+document.getElementById('user-tab-' + tabName).classList.remove('hidden');
+document.getElementById('utab-btn-' + tabName).classList.add('active');
+if (tabName === 'plan') {
+inisialisasiPetaPlan();
+} else if (tabName === 'kal') {
+muatKalenderUser();
+}
+}
 async function bukaHalamanAbsensi() {
-bangunUIUserKalender();
+bangunUIUserTabs();
 document.getElementById('view-absensi').classList.remove('hidden');
 document.getElementById('abs-nama').innerText = currentUser.nama;
 isBlinkDetected = false;
 isFaceMatched = false;
 isLocationValid = false;
 const today = new Date().toISOString().split('T').at(0);
+document.getElementById('plan-tgl').value = today;
 document.getElementById('user-kal-bulan').value = today.slice(0, 7);
 await muatStatusSesi();
-muatKalenderUser();
 ambilLokasiGPS();
 await startCamera('video-abs');
 const ok = await loadFaceModels('liveness-status');
@@ -569,24 +647,6 @@ callApi({ action: 'simpanTracking', userId: currentUser.userId, lat: currentCoor
 }
 }, 120000);
 }
-async function muatKalenderUser() {
-bangunUIUserKalender();
-const bulan = document.getElementById('user-kal-bulan').value;
-const sumBox = document.getElementById('user-kal-summary');
-const wadah = document.getElementById('user-wadah-kalender');
-if (!bulan || !currentUser) return;
-sumBox.className = 'alert alert-info';
-sumBox.innerText = 'Memuat kalender bulan ' + bulan + '...';
-const res = await callApi({ action: 'getKalenderBulanan', bulan, userId: currentUser.userId });
-if (res.status !== 'success') {
-sumBox.className = 'alert alert-danger';
-sumBox.innerText = res.message;
-return;
-}
-const stats = renderGridKalender(wadah, bulan, res.data, false, null);
-sumBox.className = 'alert alert-success';
-sumBox.innerText = 'Total Hadir: ' + stats.totalHari + ' Hari | Total Durasi: ' + Math.floor(stats.totalMenit / 60) + ' Jam ' + (stats.totalMenit % 60) + ' Menit';
-}
 function ambilLokasiGPS() {
 const gpsBox = document.getElementById('gps-status');
 if (!navigator.geolocation) {
@@ -599,21 +659,35 @@ pos => {
 currentCoords.lat = pos.coords.latitude;
 currentCoords.lng = pos.coords.longitude;
 const geo = (statusAbsen && statusAbsen.geofence) ? statusAbsen.geofence : currentUser.geofence;
+const planAktif = statusAbsen ? statusAbsen.planAktif : null;
 if (geo && geo.radius > 0 && geo.lat !== 0 && geo.lng !== 0) {
 const jarak = hitungJarakMeter(currentCoords.lat, currentCoords.lng, geo.lat, geo.lng);
 if (jarak <= geo.radius) {
 isLocationValid = true;
 gpsBox.className = 'alert alert-success';
-gpsBox.innerText = 'Lokasi Valid (' + jarak + 'm dari titik target, batas ' + geo.radius + 'm)';
+gpsBox.innerText = 'Lokasi Kantor Valid (' + jarak + 'm dari kantor, batas ' + geo.radius + 'm)';
 } else {
 isLocationValid = false;
 gpsBox.className = 'alert alert-danger';
-gpsBox.innerText = 'Di Luar Radius! Jarak Anda ' + jarak + 'm dari titik target (Maksimal ' + geo.radius + 'm)';
+gpsBox.innerText = 'Di Luar Radius Kantor! Jarak Anda ' + jarak + 'm (Maksimal ' + geo.radius + 'm)';
 }
 } else {
+if (!planAktif) {
+isLocationValid = false;
+gpsBox.className = 'alert alert-danger';
+gpsBox.innerText = 'Anda belum membuat Rencana Kunjungan (Visit Plan) untuk hari ini!';
+} else {
+const jarakPlan = hitungJarakMeter(currentCoords.lat, currentCoords.lng, planAktif.lat, planAktif.lng);
+if (jarakPlan <= planAktif.radius) {
 isLocationValid = true;
 gpsBox.className = 'alert alert-success';
-gpsBox.innerText = 'Mode Mobile/Bebas - GPS: ' + currentCoords.lat.toFixed(5) + ', ' + currentCoords.lng.toFixed(5);
+gpsBox.innerText = 'Lokasi Tujuan Valid (' + jarakPlan + 'm dari ' + planAktif.namaTujuan + ', batas ' + planAktif.radius + 'm)';
+} else {
+isLocationValid = false;
+gpsBox.className = 'alert alert-danger';
+gpsBox.innerText = 'Belum Sampai di Tujuan #' + planAktif.urutan + ' (' + planAktif.namaTujuan + ')! Jarak Anda ' + jarakPlan + 'm (Batas ' + planAktif.radius + 'm)';
+}
+}
 }
 cekKelayakanAbsen();
 },
@@ -632,6 +706,23 @@ if (res.status === 'success') {
 statusAbsen = res;
 document.getElementById('abs-tgl').innerText = res.tanggal;
 document.getElementById('abs-sesi').innerText = res.sesiBerikutnya;
+const pBanner = document.getElementById('plan-banner');
+const geo = res.geofence || currentUser.geofence;
+if (geo && geo.radius > 0 && geo.lat !== 0) {
+pBanner.className = 'alert alert-info';
+pBanner.innerText = 'Mode Karyawan Kantor (Radius ' + geo.radius + 'm)';
+} else if (res.planAktif) {
+if (res.mode === 'CHECK_OUT') {
+pBanner.className = 'alert alert-warning';
+pBanner.innerText = 'SEDANG KUNJUNGAN: Tujuan #' + res.planAktif.urutan + ' (' + res.planAktif.namaTujuan + '). Wajib CHECK-OUT di sini sebelum pindah ke tujuan berikutnya!';
+} else {
+pBanner.className = 'alert alert-info';
+pBanner.innerText = 'Target Berikutnya: Tujuan #' + res.planAktif.urutan + ' - ' + res.planAktif.namaTujuan + ' (Radius ' + res.planAktif.radius + 'm)';
+}
+} else {
+pBanner.className = 'alert alert-warning';
+pBanner.innerText = 'Tidak ada rencana kunjungan aktif. Buka tab "Rencana Kunjungan (Plan)" untuk menambah tujuan.';
+}
 const btn = document.getElementById('btn-submit-absen');
 if (res.mode === 'CHECK_IN') {
 btn.className = 'btn btn-success';
@@ -643,22 +734,36 @@ btn.innerText = 'CHECK-OUT (Sesi ke-' + res.sesiBerikutnya + ')';
 const tbody = document.getElementById('tabel-riwayat');
 tbody.innerHTML = '';
 if (res.riwayat.length === 0) {
-const tr = document.createElement('tr');
-const td = document.createElement('td');
-td.colSpan = 3;
-td.innerText = 'Belum ada absensi hari ini';
-tr.appendChild(td);
-tbody.appendChild(tr);
+tbody.appendChild(el('tr', {}, [el('td', { colspan: '3', innerText: 'Belum ada absensi hari ini' })]));
 } else {
 res.riwayat.forEach(r => {
 const tr = document.createElement('tr');
-['Sesi ' + r.sesiKe, r.jamMasuk, r.jamKeluar].forEach(val => {
-const td = document.createElement('td');
-td.innerText = val;
-tr.appendChild(td);
-});
+['Sesi ' + r.sesiKe, r.jamMasuk, r.jamKeluar].forEach(val => tr.appendChild(el('td', { innerText: String(val) })));
 tbody.appendChild(tr);
 });
+}
+const tbodyPlan = document.getElementById('tabel-user-plans');
+if (tbodyPlan) {
+tbodyPlan.innerHTML = '';
+if (!res.plans || res.plans.length === 0) {
+tbodyPlan.appendChild(el('tr', {}, [el('td', { colspan: '5', innerText: 'Belum ada rencana kunjungan untuk hari ini' })]));
+} else {
+res.plans.forEach(p => {
+const tr = document.createElement('tr');
+tr.appendChild(el('td', { innerText: '#' + p.urutan }));
+tr.appendChild(el('td', { innerText: p.namaTujuan }));
+tr.appendChild(el('td', { innerText: p.radius + 'm' }));
+tr.appendChild(el('td', { innerText: p.status }));
+const tdAct = document.createElement('td');
+if (p.status === 'TERJADWAL') {
+tdAct.appendChild(el('button', { className: 'btn btn-danger btn-xs', innerText: 'Hapus', onclick: () => hapusPlanUser(p.planId) }));
+} else {
+tdAct.innerText = '-';
+}
+tr.appendChild(tdAct);
+tbodyPlan.appendChild(tr);
+});
+}
 }
 }
 }
@@ -675,10 +780,11 @@ const statusBox = document.getElementById('liveness-status');
 const savedDescriptor = currentUser.faceDescriptor
 ? new Float32Array(JSON.parse(currentUser.faceDescriptor))
 : null;
+const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
 let mataTertutup = false;
 scanInterval = setInterval(async () => {
 if (video.paused || video.ended) return;
-const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+const detection = await faceapi.detectSingleFace(video, detectorOpts)
 .withFaceLandmarks()
 .withFaceDescriptor();
 if (!detection) {
@@ -692,7 +798,7 @@ return;
 }
 if (savedDescriptor) {
 const distance = faceapi.euclideanDistance(savedDescriptor, detection.descriptor);
-if (distance > 0.58) {
+if (distance > 0.62) {
 isFaceMatched = false;
 isBlinkDetected = false;
 mataTertutup = false;
@@ -728,117 +834,282 @@ function cekKelayakanAbsen() {
 const btn = document.getElementById('btn-submit-absen');
 btn.disabled = !(isFaceMatched && isBlinkDetected && isLocationValid && currentCoords.lat !== null && statusAbsen !== null);
 }
-async function kirimAbsensi() {
-const btn = document.getElementById('btn-submit-absen');
-const video = document.getElementById('video-abs');
-btn.disabled = true;
-btn.innerText = 'Memverifikasi Ulang Wajah...';
-const cekUlang = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
-.withFaceLandmarks()
-.withFaceDescriptor();
-if (!cekUlang) {
-alert('Gagal absen: Wajah harus tetap berada di depan kamera saat menekan tombol!');
-isFaceMatched = false;
-isBlinkDetected = false;
-await muatStatusSesi();
-return;
+  async function kirimAbsensi() {
+  const btn = document.getElementById('btn-submit-absen');
+  const video = document.getElementById('video-abs');
+  btn.disabled = true;
+  btn.innerText = 'Memverifikasi Ulang Wajah...';
+
+  const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
+  const cekUlang = await faceapi.detectSingleFace(video, detectorOpts)
+    .withFaceLandmarks()
+    .withFaceDescriptor();
+
+  if (!cekUlang) {
+    alert('Gagal absen: Wajah harus tetap berada di depan kamera saat menekan tombol!');
+    isFaceMatched = false;
+    isBlinkDetected = false;
+    await muatStatusSesi();
+    return;
+  }
+
+  if (currentUser.faceDescriptor) {
+    const savedDescriptor = new Float32Array(JSON.parse(currentUser.faceDescriptor));
+    const distance = faceapi.euclideanDistance(savedDescriptor, cekUlang.descriptor);
+    if (distance > 0.62) {
+      alert('Gagal absen: Wajah di kamera saat ini tidak cocok dengan pemilik akun!');
+      isFaceMatched = false;
+      isBlinkDetected = false;
+      await muatStatusSesi();
+      return;
+    }
+  }
+
+  btn.innerText = 'Menyimpan Absensi...';
+  const planAktif = statusAbsen ? statusAbsen.planAktif : null;
+  const payload = {
+    action: 'catatAbsensi',
+    mode: statusAbsen.mode,
+    userId: currentUser.userId,
+    nama: currentUser.nama,
+    sesiKe: statusAbsen.sesiBerikutnya,
+    rowAktif: statusAbsen.rowAktif,
+    planId: planAktif ? planAktif.planId : null,
+    lat: currentCoords.lat,
+    lng: currentCoords.lng
+  };
+
+  try {
+    const res = await callApi(payload);
+    alert(res.message);
+    if (res.status === 'success') {
+      isBlinkDetected = false;
+      isFaceMatched = false;
+      await muatStatusSesi();
+      ambilLokasiGPS();
+      muatKalenderUser();
+    }
+  } catch (err) {
+    alert('Gagal menyimpan absensi: ' + err.message);
+  }
 }
-if (currentUser.faceDescriptor) {
-const savedDescriptor = new Float32Array(JSON.parse(currentUser.faceDescriptor));
-const distance = faceapi.euclideanDistance(savedDescriptor, cekUlang.descriptor);
-if (distance > 0.58) {
-alert('Gagal absen: Wajah di kamera saat ini tidak cocok dengan pemilik akun!');
-isFaceMatched = false;
-isBlinkDetected = false;
-await muatStatusSesi();
-return;
+
+async function inisialisasiPetaPlan() {
+  await muatEnginePeta();
+  const startLat = currentCoords.lat || -6.200000;
+  const startLng = currentCoords.lng || 106.816666;
+
+  if (!planPickerMap && typeof L !== 'undefined') {
+    planPickerMap = L.map('map-plan-picker').setView([startLat, startLng], 15);
+    const tileUrl = ['https:/', '/tile.openstreetmap.', 'org/{z}/{x}/{y}.png'].join('');
+    L.tileLayer(tileUrl, { attribution: '© OpenStreetMap' }).addTo(planPickerMap);
+    planPickerMarker = L.marker([startLat, startLng], { draggable: true }).addTo(planPickerMap);
+
+    planPickerMarker.on('dragend', () => {
+      const pos = planPickerMarker.getLatLng();
+      document.getElementById('plan-lat').value = pos.lat.toFixed(6);
+      document.getElementById('plan-lng').value = pos.lng.toFixed(6);
+    });
+
+    planPickerMap.on('click', e => {
+      planPickerMarker.setLatLng(e.latlng);
+      document.getElementById('plan-lat').value = e.latlng.lat.toFixed(6);
+      document.getElementById('plan-lng').value = e.latlng.lng.toFixed(6);
+    });
+  }
+  if (planPickerMap) {
+    setTimeout(() => planPickerMap.invalidateSize(), 200);
+  }
 }
+
+function setKoordinatPlan(lat, lng, labelOpsional) {
+  document.getElementById('plan-lat').value = Number(lat).toFixed(6);
+  document.getElementById('plan-lng').value = Number(lng).toFixed(6);
+  if (labelOpsional && !document.getElementById('plan-nama-tujuan').value) {
+    document.getElementById('plan-nama-tujuan').value = labelOpsional.split(',').at(0);
+  }
+  if (planPickerMap && planPickerMarker) {
+    planPickerMap.setView([lat, lng], 16);
+    planPickerMarker.setLatLng([lat, lng]);
+  }
 }
-btn.innerText = 'Menyimpan Absensi...';
-const payload = {
-action: 'catatAbsensi',
-mode: statusAbsen.mode,
-userId: currentUser.userId,
-nama: currentUser.nama,
-sesiKe: statusAbsen.sesiBerikutnya,
-rowAktif: statusAbsen.rowAktif,
-lat: currentCoords.lat,
-lng: currentCoords.lng
-};
-try {
-const res = await callApi(payload);
-alert(res.message);
-if (res.status === 'success') {
-isBlinkDetected = false;
-isFaceMatched = false;
-await muatStatusSesi();
-muatKalenderUser();
+
+async function cariLokasiPlan() {
+  const q = document.getElementById('plan-cari-q').value.trim();
+  const box = document.getElementById('plan-search-res');
+  if (!q) { alert('Ketik nama gedung, jalan, atau tempat tujuan!'); return; }
+
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="search-item">Mencari lokasi...</div>';
+
+  try {
+    const url = ['https:/', '/nominatim.openstreetmap.', 'org/search?format=json&limit=5&q=', encodeURIComponent(q)].join('');
+    const resp = await fetch(url);
+    const items = await resp.json();
+    box.innerHTML = '';
+
+    if (!items || items.length === 0) {
+      box.appendChild(el('div', { className: 'search-item', innerText: 'Lokasi tidak ditemukan. Geser pin di peta secara manual.' }));
+      return;
+    }
+
+    items.forEach(item => {
+      const div = el('div', {
+        className: 'search-item',
+        innerText: item.display_name,
+        onclick: () => {
+          setKoordinatPlan(item.lat, item.lon, item.display_name);
+          box.classList.add('hidden');
+        }
+      });
+      box.appendChild(div);
+    });
+  } catch (err) {
+    box.innerHTML = '<div class="search-item">Gagal mencari alamat: ' + err.message + '</div>';
+  }
 }
-} catch (err) {
-alert('Gagal menyimpan absensi: ' + err.message);
+
+function isiGpsKePlan() {
+  navigator.geolocation.getCurrentPosition(
+    pos => setKoordinatPlan(pos.coords.latitude, pos.coords.longitude, ''),
+    err => alert('Gagal mengambil GPS: ' + err.message),
+    { enableHighAccuracy: true }
+  );
 }
+
+async function simpanVisitPlanBaru() {
+  const tanggal = document.getElementById('plan-tgl').value;
+  const namaTujuan = document.getElementById('plan-nama-tujuan').value.trim();
+  const lat = Number(document.getElementById('plan-lat').value);
+  const lng = Number(document.getElementById('plan-lng').value);
+  const radius = Number(document.getElementById('plan-radius').value || 150);
+
+  if (!tanggal || !namaTujuan || lat === 0 || lng === 0) {
+    alert('Lengkapi Tanggal, Nama Tujuan, dan pilih titik koordinat pada peta!');
+    return;
+  }
+
+  const res = await callApi({
+    action: 'tambahVisitPlan',
+    tanggal,
+    userId: currentUser.userId,
+    nama: currentUser.nama,
+    namaTujuan,
+    lat,
+    lng,
+    radius
+  });
+  alert(res.message);
+  if (res.status === 'success') {
+    document.getElementById('plan-nama-tujuan').value = '';
+    document.getElementById('plan-cari-q').value = '';
+    await muatStatusSesi();
+    ambilLokasiGPS();
+  }
 }
+
+async function hapusPlanUser(planId) {
+  if (!confirm('Hapus rencana kunjungan ini?')) return;
+  const res = await callApi({ action: 'hapusVisitPlan', planId, userId: currentUser.userId });
+  alert(res.message);
+  if (res.status === 'success') {
+    await muatStatusSesi();
+    ambilLokasiGPS();
+  }
+}
+
+async function muatKalenderUser() {
+  bangunUIUserTabs();
+  const bulan = document.getElementById('user-kal-bulan').value;
+  const sumBox = document.getElementById('user-kal-summary');
+  const wadah = document.getElementById('user-wadah-kalender');
+  if (!bulan || !currentUser) return;
+
+  sumBox.className = 'alert alert-info';
+  sumBox.innerText = 'Memuat kalender bulan ' + bulan + '...';
+
+  const res = await callApi({ action: 'getKalenderBulanan', bulan, userId: currentUser.userId });
+  if (res.status !== 'success') {
+    sumBox.className = 'alert alert-danger';
+    sumBox.innerText = res.message;
+    return;
+  }
+
+  const stats = renderGridKalender(wadah, bulan, res.data, false, null);
+  sumBox.className = 'alert alert-success';
+  sumBox.innerText = 'Total Hadir: ' + stats.totalHari + ' Hari | Total Durasi: ' + Math.floor(stats.totalMenit / 60) + ' Jam ' + (stats.totalMenit % 60) + ' Menit';
+}
+
 function gantiTabAdmin(tabName) {
-['monitor', 'kalender', 'users'].forEach(t => {
-document.getElementById('admin-tab-' + t).classList.add('hidden');
-document.getElementById('tab-btn-' + t).classList.remove('active');
-});
-document.getElementById('admin-tab-' + tabName).classList.remove('hidden');
-document.getElementById('tab-btn-' + tabName).classList.add('active');
-if (tabName === 'monitor' && leafletMap) {
-setTimeout(() => leafletMap.invalidateSize(), 200);
-} else if (tabName === 'kalender') {
-muatKalenderBulanan();
+  ['monitor', 'kalender', 'users'].forEach(t => {
+    document.getElementById('admin-tab-' + t).classList.add('hidden');
+    document.getElementById('tab-btn-' + t).classList.remove('active');
+  });
+  document.getElementById('admin-tab-' + tabName).classList.remove('hidden');
+  document.getElementById('tab-btn-' + tabName).classList.add('active');
+  if (tabName === 'monitor' && leafletMap) {
+    setTimeout(() => leafletMap.invalidateSize(), 200);
+  } else if (tabName === 'kalender') {
+    muatKalenderBulanan();
+  }
 }
-}
+
 async function bukaHalamanAdmin() {
-bangunUIAdmin();
-document.getElementById('view-admin').classList.remove('hidden');
-const today = new Date().toISOString().split('T').at(0);
-document.getElementById('admin-tgl').value = today;
-document.getElementById('kal-bulan').value = today.slice(0, 7);
-await muatEnginePeta();
-if (!leafletMap && typeof L !== 'undefined') {
-leafletMap = L.map('map-admin', { preferCanvas: true }).setView([-6.200000, 106.816666], 12);
-const tileUrl = ['https:/', '/tile.openstreetmap.', 'org/{z}/{x}/{y}.png'].join('');
-L.tileLayer(tileUrl, { attribution: '© OpenStreetMap', crossOrigin: true }).addTo(leafletMap);
-mapLayerGroup = L.layerGroup().addTo(leafletMap);
+  bangunUIAdmin();
+  document.getElementById('view-admin').classList.remove('hidden');
+  const today = new Date().toISOString().split('T').at(0);
+  document.getElementById('admin-tgl').value = today;
+  document.getElementById('kal-bulan').value = today.slice(0, 7);
+
+  await muatEnginePeta();
+  if (!leafletMap && typeof L !== 'undefined') {
+    leafletMap = L.map('map-admin', { preferCanvas: true }).setView([-6.200000, 106.816666], 12);
+    const tileUrl = ['https:/', '/tile.openstreetmap.', 'org/{z}/{x}/{y}.png'].join('');
+    L.tileLayer(tileUrl, { attribution: '© OpenStreetMap', crossOrigin: true }).addTo(leafletMap);
+    mapLayerGroup = L.layerGroup().addTo(leafletMap);
+  }
+
+  await muatDataAdmin();
 }
-await muatDataAdmin();
-}
+
 async function muatDataAdmin() {
-bangunUIAdmin();
-const tgl = document.getElementById('admin-tgl').value;
-const filterUser = document.getElementById('admin-user').value;
-const statusBox = document.getElementById('admin-status');
-statusBox.className = 'alert alert-info';
-statusBox.innerText = 'Mengambil data absensi & koordinat...';
-const res = await callApi({ action: 'getDataAdmin', tanggal: tgl, filterUserId: filterUser });
-if (res.status !== 'success') {
-statusBox.className = 'alert alert-danger';
-statusBox.innerText = res.message;
-return;
-}
-lastAdminData = res;
-const userMap = {};
-const selectUser = document.getElementById('admin-user');
-const currentSelected = selectUser.value;
-selectUser.innerHTML = '';
-const optAll = el('option', { value: 'ALL', innerText: 'Semua Karyawan' });
-selectUser.appendChild(optAll);
-const kalSelect = document.getElementById('kal-user');
-const currentKalUser = kalSelect.value;
-kalSelect.innerHTML = '';
-kalSelect.appendChild(el('option', { value: 'ALL', innerText: 'Semua Karyawan' }));
-const editSelect = document.getElementById('edit-loc-uid');
-const currentEditUser = editSelect.value;
-editSelect.innerHTML = '';
-const tbodyUser = document.getElementById('tabel-kelola-user');
-tbodyUser.innerHTML = '';
-if (res.users) {
-res.users.forEach(u => {
-userMap[u.userId] = u.nama;
-selectUser.appendChild(el('option', { value: u.userId, innerText: u.userId + ' - ' + u.nama }));
+  bangunUIAdmin();
+  const tgl = document.getElementById('admin-tgl').value;
+  const filterUser = document.getElementById('admin-user').value;
+  const statusBox = document.getElementById('admin-status');
+  statusBox.className = 'alert alert-info';
+  statusBox.innerText = 'Mengambil data absensi, visit plan & koordinat...';
+
+  const res = await callApi({ action: 'getDataAdmin', tanggal: tgl, filterUserId: filterUser });
+  if (res.status !== 'success') {
+    statusBox.className = 'alert alert-danger';
+    statusBox.innerText = res.message;
+    return;
+  }
+
+  lastAdminData = res;
+  const userMap = {};
+
+  const selectUser = document.getElementById('admin-user');
+  const currentSelected = selectUser.value;
+  selectUser.innerHTML = '';
+  selectUser.appendChild(el('option', { value: 'ALL', innerText: 'Semua Karyawan' }));
+
+  const kalSelect = document.getElementById('kal-user');
+  const currentKalUser = kalSelect.value;
+  kalSelect.innerHTML = '';
+  kalSelect.appendChild(el('option', { value: 'ALL', innerText: 'Semua Karyawan' }));
+
+  const editSelect = document.getElementById('edit-loc-uid');
+  const currentEditUser = editSelect.value;
+  editSelect.innerHTML = '';
+  const tbodyUser = document.getElementById('tabel-kelola-user');
+  tbodyUser.innerHTML = '';
+
+  if (res.users) {
+    res.users.forEach(u => {
+      userMap[u.userId] = u.nama;
+      selectUser.appendChild(el('option', { value: u.userId, innerText: u.userId + ' - ' + u.nama }));
 kalSelect.appendChild(el('option', { value: u.userId, innerText: u.userId + ' - ' + u.nama }));
 editSelect.appendChild(el('option', { value: u.userId, innerText: u.userId + ' - ' + u.nama }));
 const tr = document.createElement('tr');
@@ -846,9 +1117,9 @@ tr.appendChild(el('td', { innerText: u.userId }));
 tr.appendChild(el('td', { innerText: u.nama }));
 const tdMode = document.createElement('td');
 if (u.radius > 0 && u.lat !== 0) {
-tdMode.appendChild(el('span', { className: 'badge badge-kantor', innerText: 'Radius ' + u.radius + 'm' }));
+tdMode.appendChild(el('span', { className: 'badge badge-kantor', innerText: 'Kantor (' + u.radius + 'm)' }));
 } else {
-tdMode.appendChild(el('span', { className: 'badge badge-mobile', innerText: 'Mobile / Bebas (0m)' }));
+tdMode.appendChild(el('span', { className: 'badge badge-mobile', innerText: 'Wajib Visit Plan (0m)' }));
 }
 tr.appendChild(tdMode);
 tr.appendChild(el('td', { innerText: (u.radius > 0 && u.lat !== 0) ? (u.lat.toFixed(5) + ', ' + u.lng.toFixed(5)) : '-' }));
@@ -881,6 +1152,19 @@ tbody.appendChild(tr);
 });
 }
 document.getElementById('rep-durasi').innerText = Math.floor(totalMenitSemua / 60) + ' Jam ' + (totalMenitSemua % 60) + ' Menit';
+const tbodyPlans = document.getElementById('tabel-admin-plans');
+tbodyPlans.innerHTML = '';
+if (!res.plans || res.plans.length === 0) {
+tbodyPlans.appendChild(el('tr', {}, [el('td', { colspan: '7', innerText: 'Tidak ada rencana kunjungan pada tanggal ini' })]));
+} else {
+res.plans.forEach(p => {
+const tr = document.createElement('tr');
+[p.userId, p.nama, '#' + p.urutan, p.namaTujuan, p.lat.toFixed(5) + ', ' + p.lng.toFixed(5), p.radius + 'm', p.status].forEach(val => {
+tr.appendChild(el('td', { innerText: String(val) }));
+});
+tbodyPlans.appendChild(tr);
+});
+}
 const tbodyTimeline = document.getElementById('tabel-timeline-rute');
 tbodyTimeline.innerHTML = '';
 let totalJarakMeter = 0;
@@ -914,18 +1198,16 @@ if (leafletMap && mapLayerGroup) {
 setTimeout(() => leafletMap.invalidateSize(), 200);
 mapLayerGroup.clearLayers();
 const bounds = new Array();
-if (res.users) {
-res.users.forEach(u => {
-if ((filterUser === 'ALL' || filterUser === u.userId) && u.radius > 0 && u.lat !== 0) {
-const centerUser = [u.lat, u.lng];
-bounds.push(centerUser);
-L.circle(centerUser, {
-color: '#198754',
-fillColor: '#198754',
+if (res.plans) {
+res.plans.forEach(p => {
+const ptPlan = [p.lat, p.lng];
+bounds.push(ptPlan);
+L.circle(ptPlan, {
+color: '#fd7e14',
+fillColor: '#fd7e14',
 fillOpacity: 0.12,
-radius: u.radius
-}).bindPopup('Area Target ' + u.nama + ' (Radius ' + u.radius + 'm)').addTo(mapLayerGroup);
-}
+radius: p.radius
+}).bindPopup('Plan #' + p.urutan + ': ' + p.namaTujuan + ' (' + p.status + ')').addTo(mapLayerGroup);
 });
 }
 res.absensi.forEach(a => {
@@ -975,7 +1257,7 @@ leafletMap.fitBounds(bounds, { padding: new Array(45, 45) });
 }
 }
 statusBox.className = 'alert alert-success';
-statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' sesi absensi & ' + (res.tracking ? res.tracking.length : 0) + ' titik rute pada tanggal ' + res.tanggal + '.';
+statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' sesi absensi & ' + (res.plans ? res.plans.length : 0) + ' rencana kunjungan pada ' + res.tanggal + '.';
 }
 async function muatKalenderBulanan() {
 const bulan = document.getElementById('kal-bulan').value;
@@ -998,7 +1280,7 @@ gantiTabAdmin('monitor');
 muatDataAdmin();
 });
 st.className = 'alert alert-success';
-st.innerText = 'Bulan ' + bulan + ': Tercatat ' + stats.totalHari + ' hari aktif (' + Math.floor(stats.totalMenit / 60) + ' Jam ' + (stats.totalMenit % 60) + ' Menit). Klik kotak tanggal untuk buka peta & rute.';
+st.innerText = 'Bulan ' + bulan + ': Tercatat ' + stats.totalHari + ' hari aktif (' + Math.floor(stats.totalMenit / 60) + ' Jam ' + (stats.totalMenit % 60) + ' Menit). Klik tanggal untuk detail.';
 }
 async function downloadLaporanGambar() {
 const btn = document.getElementById('btn-dl-png');
@@ -1119,7 +1401,6 @@ document.getElementById('view-admin').classList.add('hidden');
 document.getElementById('view-login').classList.remove('hidden');
 document.getElementById('login-pass').value = '';
 }
-
 </script>
 </body>
 </html>
