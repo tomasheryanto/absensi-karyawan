@@ -161,84 +161,31 @@
     </div>
   </div>
 
-  <div id="admin-tab-users" class="hidden">
-    <div class="grid-2">
-      <div class="panel-box">
-        <strong style="font-size: 14px; display: block; margin-bottom: 10px;">Tambah Karyawan Baru</strong>
-        <div class="form-group">
-          <label>User ID</label>
-          <input type="text" id="new-uid" placeholder="Contoh: MKT01">
-        </div>
-        <div class="form-group">
-          <label>Nama Lengkap</label>
-          <input type="text" id="new-nama" placeholder="Contoh: Budi Marketing">
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="text" id="new-pass" placeholder="Minimal 6 karakter">
-        </div>
-        <div class="row-2 form-group">
-          <div>
-            <label>Latitude Target</label>
-            <input type="number" step="any" id="new-lat" value="0">
-          </div>
-          <div>
-            <label>Longitude Target</label>
-            <input type="number" step="any" id="new-lng" value="0">
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Radius (Meter) - Isi 0 jika Mobile/Bebas</label>
-          <input type="number" id="new-radius" value="0">
-        </div>
-        <button class="btn btn-outline btn-sm" style="margin-bottom: 6px;" onclick="isiGpsForm('new')">Isi GPS Lokasi Saya</button>
-        <button class="btn btn-success" onclick="simpanKaryawanBaru()">Simpan Karyawan Baru</button>
-      </div>
+  <div id="admin-tab-users" class="hidden"></div>
+</div>
 
-      <div class="panel-box" id="box-edit-lokasi">
-        <strong style="font-size: 14px; display: block; margin-bottom: 10px;">Atur / Ubah Radius Lokasi Karyawan</strong>
-        <div class="form-group">
-          <label>Pilih Karyawan</label>
-          <select id="edit-loc-uid" onchange="pilihUserEditLokasi()"></select>
-        </div>
-        <div class="row-2 form-group">
-          <div>
-            <label>Latitude Target</label>
-            <input type="number" step="any" id="edit-lat" value="0">
-          </div>
-          <div>
-            <label>Longitude Target</label>
-            <input type="number" step="any" id="edit-lng" value="0">
-          </div>
-Radius (Meter) - Isi 0 jika Mobile/Bebas
-Ambil GPS Sekarang
-Set Bebas / Mobile (0m)
-
-Update Lokasi Karyawan
-
-Daftar Karyawan, Mode Lokasi & Status Wajah
-
-ID	Nama	Mode Lokasi	Koordinat Target	Wajah	Aksi
-Memuat...
-
+<script>
 const API_URL = [
-'https:/',
-'/script.',
-'google.com',
-'/macros/s/',
-'AKfycbySo0PGDu9hkbP95Qz-ajhje_X2sgFkXe7LPfsRGOOJzOecuAmqtf_LGIkp7MXbns7v',
-'/exec'
+  'https:/',
+  '/script.',
+  'google.com',
+  '/macros/s/',
+  'AKfycbySo0PGDu9hkbP95Qz-ajhje_X2sgFkXe7LPfsRGOOJzOecuAmqtf_LGIkp7MXbns7v',
+  '/exec'
 ].join('');
+
 const CDN_FACE = [
-'https:/',
-'/cdn.jsdelivr.',
-'net/npm/@vladmandic/face-api@1.7.13'
+  'https:/',
+  '/cdn.jsdelivr.',
+  'net/npm/@vladmandic/face-api@1.7.13'
 ].join('');
+
 const CDN_LEAFLET = [
-'https:/',
-'/unpkg.',
-'com/leaflet@1.9.4/dist'
+  'https:/',
+  '/unpkg.',
+  'com/leaflet@1.9.4/dist'
 ].join('');
+
 let currentUser = null;
 let modelsLoaded = false;
 let videoStream = null;
@@ -252,19 +199,62 @@ let isFaceMatched = false;
 let leafletMap = null;
 let mapLayerGroup = null;
 let lastAdminData = null;
-async function callApi(payload) {
-const response = await fetch(API_URL, {
-method: 'POST',
-redirect: 'follow',
-headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-body: JSON.stringify(payload)
-});
-const text = await response.text();
-try {
-return JSON.parse(text);
-} catch (e) {
-throw new Error('Server mengirim HTML, bukan JSON. Cek versi deployment Code.gs.');
+
+function bangunUIKelolaUser() {
+  const wadah = document.getElementById('admin-tab-users');
+  if (!wadah || wadah.innerHTML.trim() !== '') return;
+
+  const grid = document.createElement('div');
+  grid.className = 'grid-2';
+
+  const boxTambah = document.createElement('div');
+  boxTambah.className = 'panel-box';
+  boxTambah.innerHTML = [
+    '<strong style="font-size:14px;display:block;margin-bottom:10px;">Tambah Karyawan Baru</strong>',
+    '<div class="form-group"><label>User ID</label><input type="text" id="new-uid" placeholder="Contoh: MKT01"></div>',
+    '<div class="form-group"><label>Nama Lengkap</label><input type="text" id="new-nama" placeholder="Contoh: Budi Marketing"></div>',
+    '<div class="form-group"><label>Password</label><input type="text" id="new-pass" placeholder="Minimal 6 karakter"></div>',
+    '<div class="row-2 form-group"><div><label>Latitude Target</label><input type="number" step="any" id="new-lat" value="0"></div><div><label>Longitude Target</label><input type="number" step="any" id="new-lng" value="0"></div></div>',
+    '<div class="form-group"><label>Radius (Meter) - Isi 0 jika Mobile/Bebas</label><input type="number" id="new-radius" value="0"></div>',
+    '<button class="btn btn-outline btn-sm" style="margin-bottom:6px;" onclick="isiGpsForm(\'new\')">Isi GPS Lokasi Saya</button>',
+    '<button class="btn btn-success" onclick="simpanKaryawanBaru()">Simpan Karyawan Baru</button>'
+  ].join('');
+
+  const boxEdit = document.createElement('div');
+  boxEdit.className = 'panel-box';
+  boxEdit.innerHTML = [
+    '<strong style="font-size:14px;display:block;margin-bottom:10px;">Atur / Ubah Radius Lokasi Karyawan</strong>',
+    '<div class="form-group"><label>Pilih Karyawan</label><select id="edit-loc-uid" onchange="pilihUserEditLokasi()"></select></div>',
+    '<div class="row-2 form-group"><div><label>Latitude Target</label><input type="number" step="any" id="edit-lat" value="0"></div><div><label>Longitude Target</label><input type="number" step="any" id="edit-lng" value="0"></div></div>',
+    '<div class="form-group"><label>Radius (Meter) - Isi 0 jika Mobile/Bebas</label><input type="number" id="edit-radius" value="0"></div>',
+    '<div class="row-2" style="margin-bottom:6px;"><button class="btn btn-outline btn-sm" onclick="isiGpsForm(\'edit\')">Ambil GPS Sekarang</button><button class="btn btn-warning btn-sm" onclick="setModeBebas()">Set Bebas / Mobile (0m)</button></div>',
+    '<button class="btn btn-primary" onclick="simpanUpdateLokasiUser()">Update Lokasi Karyawan</button>'
+  ].join('');
+
+  grid.appendChild(boxTambah);
+  grid.appendChild(boxEdit);
+  wadah.appendChild(grid);
+
+  const wrapTabel = document.createElement('div');
+  wrapTabel.className = 'table-wrap';
+  wrapTabel.style.marginTop = '18px';
+  wrapTabel.innerHTML = '<strong style="font-size:14px;">Daftar Karyawan, Mode Lokasi & Status Wajah</strong><table><thead><tr><th>ID</th><th>Nama</th><th>Mode Lokasi</th><th>Koordinat Target</th><th>Wajah</th><th>Aksi</th></tr></thead><tbody id="tabel-kelola-user"><tr><td colspan="6">Memuat...</td></tr></tbody></table>';
+    wadah.appendChild(wrapTabel);
 }
+
+async function callApi(payload) {
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const text = await response.text();
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Error('Server mengirim HTML, bukan JSON. Cek versi deployment Code.gs.');
+  }
 }
 function muatEngineAI() {
 return new Promise((resolve, reject) => {
@@ -626,6 +616,7 @@ setTimeout(() => leafletMap.invalidateSize(), 200);
 }
 }
 async function bukaHalamanAdmin() {
+bangunUIKelolaUser();
 document.getElementById('view-admin').classList.remove('hidden');
 const today = new Date().toISOString().split('T').at(0);
 document.getElementById('admin-tgl').value = today;
@@ -639,6 +630,7 @@ mapLayerGroup = L.layerGroup().addTo(leafletMap);
 await muatDataAdmin();
 }
 async function muatDataAdmin() {
+bangunUIKelolaUser();
 const tgl = document.getElementById('admin-tgl').value;
 const filterUser = document.getElementById('admin-user').value;
 const statusBox = document.getElementById('admin-status');
@@ -781,7 +773,7 @@ L.polyline(coords, { color: '#0d6efd', weight: 4 }).addTo(mapLayerGroup);
 }
 });
 if (bounds.length > 0) {
-leafletMap.fitBounds(bounds, { padding: [40, 40] });
+leafletMap.fitBounds(bounds, { padding: new Array(40, 40) });
 }
 }
 statusBox.className = 'alert alert-success';
@@ -881,6 +873,7 @@ document.getElementById('view-admin').classList.add('hidden');
 document.getElementById('view-login').classList.remove('hidden');
 document.getElementById('login-pass').value = '';
 }
+
 </script>
 </body>
 </html>
