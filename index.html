@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Absensi Pintar</title>
-  <script src="./face-api.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 16px; color: #333; }
@@ -106,10 +105,10 @@
     '/exec'
   ].join('');
 
-  const MODEL_URL = [
+  const CDN_BASE = [
     'https:/',
     '/cdn.jsdelivr.',
-    'net/npm/@vladmandic/face-api@1.7.13/model'
+    'net/npm/@vladmandic/face-api@1.7.13'
   ].join('');
 
   let currentUser = null;
@@ -136,16 +135,27 @@
     }
   }
 
+  function muatEngineAI() {
+    return new Promise((resolve, reject) => {
+      if (typeof faceapi !== 'undefined') return resolve();
+      const s = document.createElement('script');
+      s.src = CDN_BASE + '/dist/face-api.js';
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Gagal mengunduh library AI dari internet.'));
+      document.head.appendChild(s);
+    });
+  }
+
   async function loadFaceModels(statusElementId) {
     if (modelsLoaded) return true;
     const statusBox = document.getElementById(statusElementId);
-    if (typeof faceapi === 'undefined') {
-      statusBox.className = 'alert alert-danger';
-      statusBox.innerText = 'File face-api.js tidak ditemukan.';
-      return false;
-    }
     try {
-      statusBox.innerText = 'Memuat AI Pengenalan Wajah...';
+      statusBox.className = 'alert alert-info';
+      statusBox.innerText = 'Mengunduh engine AI wajah...';
+      await muatEngineAI();
+
+      statusBox.innerText = 'Memuat model pengenalan wajah...';
+      const MODEL_URL = CDN_BASE + '/model';
       await Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
@@ -155,7 +165,7 @@
       return true;
     } catch (err) {
       statusBox.className = 'alert alert-danger';
-      statusBox.innerText = 'Gagal memuat model AI: ' + err.message;
+      statusBox.innerText = 'Gagal memuat AI: ' + err.message;
       return false;
     }
   }
@@ -239,16 +249,15 @@
       stopCamera();
       currentUser.hasFace = true;
       currentUser.faceDescriptor = descriptorJson;
-      document.getElementById('view-register-face').classList.add('hidden');
-      bukaHalamanAbsensi();
-    }
-    btn.disabled = false; btn.innerText = 'Ambil & Simpan Data Wajah';
-  }
-
-  async function bukaHalamanAbsensi() {
-    document.getElementById('view-absensi').classList.remove('hidden');
-    document.getElementById('abs-nama').innerText = currentUser.nama;
-    isBlinkDetected = false;
+document.getElementById('view-register-face').classList.add('hidden');
+bukaHalamanAbsensi();
+}
+btn.disabled = false; btn.innerText = 'Ambil & Simpan Data Wajah';
+}
+async function bukaHalamanAbsensi() {
+document.getElementById('view-absensi').classList.remove('hidden');
+document.getElementById('abs-nama').innerText = currentUser.nama;
+isBlinkDetected = false;
 isFaceMatched = false;
 ambilLokasiGPS();
 await muatStatusSesi();
@@ -294,15 +303,26 @@ btn.innerText = 'CHECK-IN (Sesi ke-' + res.sesiBerikutnya + ')';
 btn.className = 'btn btn-warning';
 btn.innerText = 'CHECK-OUT (Sesi ke-' + res.sesiBerikutnya + ')';
 }
-    const tbody = document.getElementById('tabel-riwayat');
-    if (res.riwayat.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="3">Belum ada absensi hari ini</td></tr>';
-    } else {
-      tbody.innerHTML = res.riwayat.map(r => 
-        '<tr><td>Sesi ' + r.sesiKe + '</td><td>' + r.jamMasuk + '</td><td>' + r.jamKeluar + '</td></tr>'
-      ).join('');
-    }
-
+const tbody = document.getElementById('tabel-riwayat');
+tbody.innerHTML = '';
+if (res.riwayat.length === 0) {
+const tr = document.createElement('tr');
+const td = document.createElement('td');
+td.colSpan = 3;
+td.innerText = 'Belum ada absensi hari ini';
+tr.appendChild(td);
+tbody.appendChild(tr);
+} else {
+res.riwayat.forEach(r => {
+const tr = document.createElement('tr');
+[ 'Sesi ' + r.sesiKe, r.jamMasuk, r.jamKeluar ].forEach(val => {
+const td = document.createElement('td');
+td.innerText = val;
+tr.appendChild(td);
+});
+tbody.appendChild(tr);
+});
+}
 }
 }
 function hitungEAR(eye) {
@@ -398,6 +418,8 @@ document.getElementById('view-register-face').classList.add('hidden');
 document.getElementById('view-login').classList.remove('hidden');
 document.getElementById('login-pass').value = '';
 }
+
+
 </script>
 </body>
 </html>
