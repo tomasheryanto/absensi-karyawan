@@ -4,40 +4,44 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Absensi Pintar</title>
-  <!-- Langsung memanggil file face-api.js lokal di repository Anda -->
   <script src="./face-api.js"></script>
   <style>
     * { box-sizing: border-box; }
-    body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; color: #333; }
-    .card-box { max-width: 420px; margin: 30px auto; background: #fff; padding: 28px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 16px; color: #333; }
+    .card-box { max-width: 440px; margin: 20px auto; background: #fff; padding: 24px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
     h4, h5 { margin: 0 0 6px 0; text-align: center; font-size: 20px; }
-    .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 22px; }
-    .form-group { margin-bottom: 16px; }
+    .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 18px; }
+    .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
     input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
-    input:focus { outline: none; border-color: #0d6efd; }
-    .btn { width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 8px; }
     .btn-primary { background: #0d6efd; color: #fff; }
     .btn-success { background: #198754; color: #fff; }
+    .btn-warning { background: #fd7e14; color: #fff; }
     .btn-danger { background: #dc3545; color: #fff; }
     .btn-outline { background: transparent; border: 1px solid #ccc; color: #555; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .alert { padding: 10px; border-radius: 8px; font-size: 13px; text-align: center; margin-bottom: 14px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .alert { padding: 10px; border-radius: 8px; font-size: 13px; text-align: center; margin-bottom: 12px; line-height: 1.4; }
     .alert-info { background: #cff4fc; color: #055160; }
+    .alert-warning { background: #fff3cd; color: #664d03; }
     .alert-success { background: #d1e7dd; color: #0f5132; }
     .alert-danger { background: #f8d7da; color: #842029; }
-    .video-container { position: relative; width: 100%; border-radius: 10px; overflow: hidden; background: #000; min-height: 240px; margin-bottom: 14px; }
+    .video-container { position: relative; width: 100%; border-radius: 10px; overflow: hidden; background: #000; min-height: 240px; margin-bottom: 12px; }
     video { width: 100%; height: auto; display: block; transform: scaleX(-1); }
     .hidden { display: none !important; }
     .msg-error { color: #dc3545; font-size: 13px; text-align: center; margin-top: 10px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #e9ecef; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+    th, td { border: 1px solid #dee2e6; padding: 6px 8px; text-align: center; }
+    th { background: #f8f9fa; }
   </style>
 </head>
 <body>
 
+<!-- 1. HALAMAN LOGIN -->
 <div class="card-box" id="view-login">
   <h4>Sistem Absensi</h4>
   <div class="subtitle">Masuk menggunakan ID dan Password</div>
-  
   <div class="form-group">
     <label>User ID</label>
     <input type="text" id="login-id" placeholder="Contoh: USR01">
@@ -50,37 +54,63 @@
   <div id="login-msg" class="msg-error"></div>
 </div>
 
+<!-- 2. HALAMAN REGISTRASI WAJAH -->
 <div class="card-box hidden" id="view-register-face">
   <h5>Registrasi Wajah</h5>
   <div class="subtitle">Halo <b id="reg-nama"></b>, daftarkan wajah Anda terlebih dahulu.</div>
-  
-  <div id="model-status" class="alert alert-info">Memuat AI Pengenalan Wajah...</div>
-  
+  <div id="reg-status" class="alert alert-info">Memuat AI Pengenalan Wajah...</div>
   <div class="video-container">
     <video id="video-reg" autoplay muted playsinline></video>
   </div>
-  
-  <button id="btn-capture-face" class="btn btn-success" disabled onclick="daftarkanWajah()">
-    Ambil & Simpan Data Wajah
-  </button>
+  <button id="btn-capture-face" class="btn btn-success" disabled onclick="daftarkanWajah()">Ambil & Simpan Data Wajah</button>
   <button class="btn btn-outline" onclick="logout()">Keluar</button>
 </div>
 
-<div class="card-box hidden" id="view-dashboard">
-  <h5>Selamat Datang, <span id="dash-nama"></span>!</h5>
-  <div class="subtitle">Role: <b id="dash-role"></b></div>
-  <div class="alert alert-success">
-    Data wajah berhasil tersimpan di Google Sheets! Siap lanjut ke Tahap 2.
+<!-- 3. HALAMAN ABSENSI KARYAWAN (MULTI-SESI + LIVENESS + GPS) -->
+<div class="card-box hidden" id="view-absensi">
+  <h5>Halo, <span id="abs-nama"></span></h5>
+  <div class="subtitle">
+    Tanggal: <span id="abs-tgl" class="badge">-</span> | 
+    Sesi ke-<span id="abs-sesi" class="badge">1</span>
   </div>
-  <button class="btn btn-danger" onclick="logout()">Logout</button>
+
+  <div id="gps-status" class="alert alert-info">Mengambil titik koordinat GPS...</div>
+  <div id="liveness-status" class="alert alert-warning">Menyiapkan kamera & AI...</div>
+
+  <div class="video-container">
+    <video id="video-abs" autoplay muted playsinline></video>
+  </div>
+
+  <button id="btn-submit-absen" class="btn btn-success" disabled onclick="kirimAbsensi()">
+    Verifikasi Selesai - Klik untuk Absen
+  </button>
+  <button class="btn btn-outline" onclick="logout()">Logout</button>
+
+  <div style="margin-top: 18px;">
+    <strong style="font-size: 13px;">Riwayat Sesi Hari Ini:</strong>
+    <table>
+      <thead>
+        <tr><th>Sesi</th><th>Masuk</th><th>Keluar</th></tr>
+      </thead>
+      <tbody id="tabel-riwayat">
+        <tr><td colspan="3">Memuat...</td></tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <script>
-  const API_URL = 'https://' + 'script.google.com/macros/s/AKfycbySo0PGDu9hkbP95Qz-ajhje_X2sgFkXe7LPfsRGOOJzOecuAmqtf_LGIkp7MXbns7v/exec';
+  const API_URL = 'https://' + 'https://google.com';
+  const MODEL_URL = 'https://' + 'cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
 
   let currentUser = null;
   let modelsLoaded = false;
   let videoStream = null;
+  let scanInterval = null;
+  let statusAbsen = null;
+  let currentCoords = { lat: null, lng: null };
+  let isBlinkDetected = false;
+  let isFaceMatched = false;
 
   async function callApi(payload) {
     const response = await fetch(API_URL, {
@@ -91,31 +121,27 @@
     return await response.json();
   }
 
-  async function loadFaceModels() {
-    if (modelsLoaded) return;
-    const statusBox = document.getElementById('model-status');
-
+  async function loadFaceModels(statusElementId) {
+    if (modelsLoaded) return true;
+    const statusBox = document.getElementById(statusElementId);
     if (typeof faceapi === 'undefined') {
       statusBox.className = 'alert alert-danger';
-      statusBox.innerText = 'File face-api.js tidak ditemukan di repository GitHub.';
-      return;
+      statusBox.innerText = 'File face-api.js tidak ditemukan.';
+      return false;
     }
-
-    const MODEL_URL = 'https://' + 'cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
     try {
-      statusBox.innerText = 'Mengunduh model AI wajah...';
+      statusBox.innerText = 'Memuat AI Pengenalan Wajah...';
       await Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
         faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
       ]);
       modelsLoaded = true;
-      statusBox.className = 'alert alert-success';
-      statusBox.innerText = 'AI Siap! Posisikan wajah di tengah kamera.';
-      document.getElementById('btn-capture-face').disabled = false;
+      return true;
     } catch (err) {
       statusBox.className = 'alert alert-danger';
       statusBox.innerText = 'Gagal memuat model AI: ' + err.message;
+      return false;
     }
   }
 
@@ -126,10 +152,7 @@
     const msg = document.getElementById('login-msg');
 
     if (!id || !pass) { msg.innerText = 'Isi ID dan Password!'; return; }
-    
-    btn.disabled = true;
-    btn.innerText = 'Memeriksa...';
-    msg.innerText = '';
+    btn.disabled = true; btn.innerText = 'Memeriksa...'; msg.innerText = '';
 
     try {
       const res = await callApi({ action: 'login', userId: id, password: pass });
@@ -139,94 +162,231 @@
         if (!res.hasFace && res.role !== 'Admin') {
           bukaHalamanRegistrasi();
         } else {
-          bukaDashboard();
+          bukaHalamanAbsensi();
         }
       } else {
         msg.innerText = res.message;
       }
     } catch (err) {
-      msg.innerText = 'Gagal terhubung ke server: ' + err.message;
+      msg.innerText = 'Gagal terhubung: ' + err.message;
     } finally {
-      btn.disabled = false;
-      btn.innerText = 'Masuk';
+      btn.disabled = false; btn.innerText = 'Masuk';
     }
-  }
-
-  async function bukaHalamanRegistrasi() {
-    document.getElementById('view-register-face').classList.remove('hidden');
-    document.getElementById('reg-nama').innerText = currentUser.nama;
-    startCamera('video-reg');
-    await loadFaceModels();
   }
 
   function startCamera(videoElementId) {
     const video = document.getElementById(videoElementId);
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
       .then(stream => {
         videoStream = stream;
         video.srcObject = stream;
       })
-      .catch(err => alert('Izin kamera ditolak: ' + err.name + ' - ' + err.message));
+      .catch(err => alert('Izin kamera ditolak: ' + err.message));
   }
 
   function stopCamera() {
+    if (scanInterval) { clearInterval(scanInterval); scanInterval = null; }
     if (videoStream) {
       videoStream.getTracks().forEach(track => track.stop());
       videoStream = null;
     }
   }
 
+  async function bukaHalamanRegistrasi() {
+    document.getElementById('view-register-face').classList.remove('hidden');
+    document.getElementById('reg-nama').innerText = currentUser.nama;
+    await startCamera('video-reg');
+    const ok = await loadFaceModels('reg-status');
+    if (ok) {
+      document.getElementById('reg-status').className = 'alert alert-success';
+      document.getElementById('reg-status').innerText = 'AI Siap! Posisikan wajah di tengah kamera.';
+      document.getElementById('btn-capture-face').disabled = false;
+    }
+  }
+
   async function daftarkanWajah() {
     const btn = document.getElementById('btn-capture-face');
     const video = document.getElementById('video-reg');
-    btn.disabled = true;
-    btn.innerText = 'Memindai Wajah...';
+    btn.disabled = true; btn.innerText = 'Memindai Wajah...';
 
     const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
-                                   .withFaceLandmarks()
-                                   .withFaceDescriptor();
-
+                                   .withFaceLandmarks().withFaceDescriptor();
     if (!detection) {
-      alert('Wajah tidak terdeteksi! Pastikan pencahayaan cukup dan wajah menghadap kamera.');
-      btn.disabled = false;
-      btn.innerText = 'Ambil & Simpan Data Wajah';
+      alert('Wajah tidak terdeteksi! Pastikan cahaya terang.');
+      btn.disabled = false; btn.innerText = 'Ambil & Simpan Data Wajah';
       return;
     }
 
     const descriptorJson = JSON.stringify(Array.from(detection.descriptor));
-
-    try {
-      const res = await callApi({ action: 'simpanWajah', userId: currentUser.userId, descriptorJson: descriptorJson });
-      alert(res.message);
-      if (res.status === 'success') {
-        stopCamera();
-        currentUser.hasFace = true;
-        currentUser.faceDescriptor = descriptorJson;
-        document.getElementById('view-register-face').classList.add('hidden');
-        bukaDashboard();
-      }
-    } catch (err) {
-      alert('Gagal menyimpan wajah: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = 'Ambil & Simpan Data Wajah';
+    const res = await callApi({ action: 'simpanWajah', userId: currentUser.userId, descriptorJson });
+    alert(res.message);
+    if (res.status === 'success') {
+      stopCamera();
+      currentUser.hasFace = true;
+      currentUser.faceDescriptor = descriptorJson;
+      document.getElementById('view-register-face').classList.add('hidden');
+      bukaHalamanAbsensi();
     }
+    btn.disabled = false; btn.innerText = 'Ambil & Simpan Data Wajah';
   }
 
-  function bukaDashboard() {
-    document.getElementById('view-dashboard').classList.remove('hidden');
-    document.getElementById('dash-nama').innerText = currentUser.nama;
-    document.getElementById('dash-role').innerText = currentUser.role;
-  }
+  async function bukaHalamanAbsensi() {
+    document.getElementById('view-absensi').classList.remove('hidden');
+    document.getElementById('abs-nama').innerText = currentUser.nama;
+    isBlinkDetected = false;
+    isFaceMatched = false;
 
-  function logout() {
-    stopCamera();
-    currentUser = null;
-    document.getElementById('view-dashboard').classList.add('hidden');
-    document.getElementById('view-register-face').classList.add('hidden');
-    document.getElementById('view-login').classList.remove('hidden');
-    document.getElementById('login-pass').value = '';
-  }
+    ambilLokasiGPS();
+    await muatStatusSesi();
+    await startCamera('video-abs');
+const ok = await loadFaceModels('liveness-status');
+if (ok) {
+mulaiDeteksiWajahDanKedipan();
+}
+}
+function ambilLokasiGPS() {
+const gpsBox = document.getElementById('gps-status');
+if (!navigator.geolocation) {
+gpsBox.className = 'alert alert-danger';
+gpsBox.innerText = 'Browser tidak mendukung GPS.';
+return;
+}
+navigator.geolocation.getCurrentPosition(
+pos => {
+currentCoords.lat = pos.coords.latitude;
+currentCoords.lng = pos.coords.longitude;
+gpsBox.className = 'alert alert-success';
+gpsBox.innerText = GPS Terkunci: ${currentCoords.lat.toFixed(5)}, ${currentCoords.lng.toFixed(5)};
+cekKelayakanAbsen();
+},
+err => {
+gpsBox.className = 'alert alert-danger';
+gpsBox.innerText = 'Gagal akses GPS: Izinkan lokasi di browser Anda.';
+},
+{ enableHighAccuracy: true }
+);
+}
+async function muatStatusSesi() {
+const res = await callApi({ action: 'cekStatusAbsen', userId: currentUser.userId });
+if (res.status === 'success') {
+statusAbsen = res;
+document.getElementById('abs-tgl').innerText = res.tanggal;
+document.getElementById('abs-sesi').innerText = res.sesiBerikutnya;
+const btn = document.getElementById('btn-submit-absen');
+if (res.mode === 'CHECK_IN') {
+btn.className = 'btn btn-success';
+btn.innerText = CHECK-IN (Sesi ke-${res.sesiBerikutnya});
+} else {
+btn.className = 'btn btn-warning';
+btn.innerText = CHECK-OUT (Sesi ke-${res.sesiBerikutnya});
+}
+const tbody = document.getElementById('tabel-riwayat');
+if (res.riwayat.length === 0) {
+tbody.innerHTML = 'Belum ada absensi hari ini';
+} else {
+tbody.innerHTML = res.riwayat.map(r =>
+<tr><td>Sesi ${r.sesiKe}</td><td>${r.jamMasuk}</td><td>${r.jamKeluar}</td></tr>
+).join('');
+}
+}
+}
+function hitungEAR(eye) {
+const dist = (p1, p2) => Math.hypot(p1.x - p2.x, p1.y - p2.y);
+const v1 = dist(eye[1], eye[5]);
+const v2 = dist(eye[2], eye[4]);
+const h = dist(eye[0], eye[3]);
+return (v1 + v2) / (2.0 * h);
+}
+function mulaiDeteksiWajahDanKedipan() {
+const video = document.getElementById('video-abs');
+const statusBox = document.getElementById('liveness-status');
+const savedDescriptor = currentUser.faceDescriptor
+? new Float32Array(JSON.parse(currentUser.faceDescriptor))
+: null;
+let mataTertutup = false;
+scanInterval = setInterval(async () => {
+if (video.paused || video.ended) return;
+const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+.withFaceLandmarks()
+.withFaceDescriptor();
+if (!detection) {
+statusBox.className = 'alert alert-warning';
+statusBox.innerText = 'Arahkan wajah ke kamera...';
+return;
+}
+if (savedDescriptor) {
+const distance = faceapi.euclideanDistance(savedDescriptor, detection.descriptor);
+if (distance > 0.5) {
+isFaceMatched = false;
+statusBox.className = 'alert alert-danger';
+statusBox.innerText = 'Wajah tidak cocok dengan akun yang login!';
+cekKelayakanAbsen();
+return;
+}
+}
+isFaceMatched = true;
+if (!isBlinkDetected) {
+const leftEye = detection.landmarks.getLeftEye();
+const rightEye = detection.landmarks.getRightEye();
+const ear = (hitungEAR(leftEye) + hitungEAR(rightEye)) / 2.0;
+if (ear < 0.25) {
+mataTertutup = true;
+} else if (mataTertutup && ear >= 0.27) {
+isBlinkDetected = true;
+}
+if (!isBlinkDetected) {
+statusBox.className = 'alert alert-warning';
+statusBox.innerText = 'Wajah cocok! Silakan KEDIPKAN MATA Anda untuk verifikasi.';
+cekKelayakanAbsen();
+return;
+}
+}
+statusBox.className = 'alert alert-success';
+statusBox.innerText = 'Verifikasi Wajah & Liveness Berhasil!';
+cekKelayakanAbsen();
+}, 350);
+}
+function cekKelayakanAbsen() {
+const btn = document.getElementById('btn-submit-absen');
+if (isFaceMatched && isBlinkDetected && currentCoords.lat !== null && statusAbsen !== null) {
+btn.disabled = false;
+} else {
+btn.disabled = true;
+}
+}
+async function kirimAbsensi() {
+const btn = document.getElementById('btn-submit-absen');
+btn.disabled = true;
+btn.innerText = 'Menyimpan Absensi...';
+const payload = {
+action: 'catatAbsensi',
+mode: statusAbsen.mode,
+userId: currentUser.userId,
+nama: currentUser.nama,
+sesiKe: statusAbsen.sesiBerikutnya,
+rowAktif: statusAbsen.rowAktif,
+lat: currentCoords.lat,
+lng: currentCoords.lng
+};
+try {
+const res = await callApi(payload);
+alert(res.message);
+if (res.status === 'success') {
+isBlinkDetected = false;
+await muatStatusSesi();
+}
+} catch (err) {
+alert('Gagal menyimpan absensi: ' + err.message);
+}
+}
+function logout() {
+stopCamera();
+currentUser = null;
+document.getElementById('view-absensi').classList.add('hidden');
+document.getElementById('view-register-face').classList.add('hidden');
+document.getElementById('view-login').classList.remove('hidden');
+document.getElementById('login-pass').value = '';
+}
 </script>
 </body>
 </html>
