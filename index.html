@@ -105,6 +105,7 @@ body { background: #fff; padding: 0; }
 .card-box { box-shadow: none; margin: 0; max-width: 100%; padding: 0; }
 #area-cetak-laporan { border: none; padding: 0; }
 }
+
   </style>
 </head>
 <body>
@@ -717,7 +718,7 @@ async function bukaHalamanAbsensi() {
   bangunUIUserTabs();
   document.getElementById('view-absensi').classList.remove('hidden');
   document.getElementById('abs-nama').innerText = currentUser.nama;
-  document.getElementById('abs-divisi').innerText = currentUser.divisi || 'Umum';
+document.getElementById('abs-divisi').innerText = currentUser.divisi || 'Umum';
 isBlinkDetected = false; isFaceMatched = false; isLocationValid = false;
 const today = new Date().toISOString().split('T').at(0);
 document.getElementById('plan-tgl').value = today;
@@ -868,10 +869,10 @@ tdAct.innerText = p.alasanHapus || '-';
 tdStatus.appendChild(el('span', { className: 'badge badge-pending', innerText: 'PENGAJUAN_HAPUS' }));
 tdAct.appendChild(el('span', { className: 'badge badge-pending', innerText: 'Menunggu Admin' }));
 } else if (p.status === 'TERJADWAL') {
-tdStatus.innerText = 'TERJADWAL';
+tdStatus.appendChild(el('span', { className: 'badge badge-mobile', innerText: 'OPEN (TERJADWAL)' }));
 tdAct.appendChild(el('button', { className: 'btn btn-warning btn-xs', innerText: 'Ajukan Batal', onclick: () => ajukanHapusPlan(p.planId, p.namaTujuan) }));
 } else {
-tdStatus.innerText = p.status;
+tdStatus.appendChild(el('span', { className: 'badge badge-kantor', innerText: p.status }));
 tdAct.innerText = '-';
 }
 tbodyPlan.appendChild(el('tr', {}, [
@@ -1199,7 +1200,7 @@ try { await muatDataAdmin(true); } finally { isRefreshingAuto = false; }
 }, 10000);
 }
 async function prosesApprovalHapusAdmin(planId, keputusan) {
-const label = keputusan === 'SETUJU' ? 'menyetujui pembatalan (status DIBATALKAN)' : 'menolak pengajuan (Reject)';
+const label = keputusan === 'SETUJU' ? 'menyetujui pembatalan (status DIBATALKAN)' : 'mengembalikan jadwal ke OPEN (TERJADWAL) agar wajib di-visit';
 const yakin = await tampilModal({
 tipe: 'confirm',
 judul: 'Konfirmasi Keputusan Admin',
@@ -1235,7 +1236,7 @@ el('div', { style: 'margin-top:2px;color:#334155;', innerText: pd.nama + ' • '
 el('div', { style: 'font-size:11px;color:#64748b;margin-top:2px;', innerText: 'Alasan: ' + (pd.alasanHapus || '-') }),
 el('div', { style: 'display:flex;gap:6px;margin-top:6px;' }, [
 el('button', { className: 'btn btn-danger btn-xs', innerText: 'Setujui Batal', onclick: () => { toggleDropdownLonceng(); prosesApprovalHapusAdmin(pd.planId, 'SETUJU'); } }),
-el('button', { className: 'btn btn-outline btn-xs', innerText: 'Reject', onclick: () => { toggleDropdownLonceng(); prosesApprovalHapusAdmin(pd.planId, 'TOLAK'); } })
+el('button', { className: 'btn btn-outline btn-xs', innerText: 'Reject (Tetap Open)', onclick: () => { toggleDropdownLonceng(); prosesApprovalHapusAdmin(pd.planId, 'TOLAK'); } })
 ])
 ]);
 listEl.appendChild(itemBox);
@@ -1314,7 +1315,7 @@ pendingBox.classList.remove('hidden');
 res.pendingDeletes.forEach(pd => {
 const tdBtns = el('td', { style: 'display:flex;gap:4px;justify-content:center;' }, [
 el('button', { className: 'btn btn-danger btn-xs', innerText: 'Setujui Batal', onclick: () => prosesApprovalHapusAdmin(pd.planId, 'SETUJU') }),
-el('button', { className: 'btn btn-outline btn-xs', innerText: 'Reject', onclick: () => prosesApprovalHapusAdmin(pd.planId, 'TOLAK') })
+el('button', { className: 'btn btn-outline btn-xs', innerText: 'Reject (Tetap Open)', onclick: () => prosesApprovalHapusAdmin(pd.planId, 'TOLAK') })
 ]);
 tbodyPending.appendChild(el('tr', {}, [
 el('td', { innerText: pd.tanggal }),
@@ -1353,16 +1354,16 @@ const tdAct = el('td', { className: 'no-print', style: 'display:flex;gap:4px;jus
 const tdSt = el('td', {});
 if (p.status === 'DIBATALKAN') {
 tdSt.appendChild(el('span', { className: 'badge badge-cancel', innerText: 'DIBATALKAN' }));
-tdAct.innerText = p.alasanHapus ? ('Alasan: ' + p.alasanHapus) : '-';
+tdAct.appendChild(el('button', { className: 'btn btn-primary btn-xs', innerText: 'Buka Kembali (Open)', onclick: () => prosesApprovalHapusAdmin(p.planId, 'TOLAK') }));
 } else if (p.status === 'PENGAJUAN_HAPUS') {
 tdSt.appendChild(el('span', { className: 'badge badge-pending', innerText: 'PENGAJUAN_HAPUS' }));
 tdAct.appendChild(el('button', { className: 'btn btn-danger btn-xs', innerText: 'Setujui Batal', onclick: () => prosesApprovalHapusAdmin(p.planId, 'SETUJU') }));
-tdAct.appendChild(el('button', { className: 'btn btn-outline btn-xs', innerText: 'Reject', onclick: () => prosesApprovalHapusAdmin(p.planId, 'TOLAK') }));
+tdAct.appendChild(el('button', { className: 'btn btn-outline btn-xs', innerText: 'Reject (Tetap Open)', onclick: () => prosesApprovalHapusAdmin(p.planId, 'TOLAK') }));
 } else if (p.status === 'TERJADWAL') {
-tdSt.innerText = 'TERJADWAL';
+tdSt.appendChild(el('span', { className: 'badge badge-mobile', innerText: 'OPEN (TERJADWAL)' }));
 tdAct.appendChild(el('button', { className: 'btn btn-danger btn-xs', innerText: 'Batalkan', onclick: () => prosesApprovalHapusAdmin(p.planId, 'SETUJU') }));
 } else {
-tdSt.innerText = p.status;
+tdSt.appendChild(el('span', { className: 'badge badge-kantor', innerText: p.status }));
 tdAct.innerText = '-';
 }
 const tr = document.createElement('tr');
@@ -1575,7 +1576,6 @@ document.getElementById('view-admin').classList.add('hidden');
 document.getElementById('view-login').classList.remove('hidden');
 document.getElementById('login-pass').value = '';
 }
-
 </script>
 </body>
 </html>
