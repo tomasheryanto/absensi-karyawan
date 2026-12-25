@@ -8,14 +8,15 @@
     * { box-sizing: border-box; }
     body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 16px; color: #333; }
     .card-box { max-width: 460px; margin: 20px auto; background: #fff; padding: 24px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-    .card-admin { max-width: 900px; }
+    .card-admin { max-width: 960px; }
     h4, h5 { margin: 0 0 6px 0; text-align: center; font-size: 20px; }
     .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 18px; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-    input, select { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background: #fff; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 8px; }
-    .btn-sm { padding: 8px 14px; width: auto; margin-top: 0; }
+    input, select { width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background: #fff; }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    .btn-sm { padding: 8px 14px; width: auto; margin-top: 0; font-size: 13px; }
+    .btn-xs { padding: 4px 8px; width: auto; margin-top: 0; font-size: 11px; }
     .btn-primary { background: #0d6efd; color: #fff; }
     .btn-success { background: #198754; color: #fff; }
     .btn-warning { background: #fd7e14; color: #fff; }
@@ -37,8 +38,13 @@
     th, td { border: 1px solid #dee2e6; padding: 8px; text-align: center; }
     th { background: #f8f9fa; }
     .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
-    .filter-item { flex: 1; min-width: 150px; }
-    #map-admin { width: 100%; height: 380px; border-radius: 10px; border: 1px solid #ccc; margin-top: 12px; z-index: 1; }
+    .filter-item { flex: 1; min-width: 140px; }
+    #map-admin { width: 100%; height: 360px; border-radius: 10px; border: 1px solid #ccc; margin-top: 10px; z-index: 1; }
+    .tabs { display: flex; gap: 8px; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 16px; border: none; border-radius: 8px; background: #e9ecef; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .tab-btn.active { background: #0d6efd; color: #fff; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .panel-box { border: 1px solid #dee2e6; border-radius: 10px; padding: 16px; background: #fafafa; }
   </style>
 </head>
 <body>
@@ -103,159 +109,213 @@
 
 <div class="card-box card-admin hidden" id="view-admin">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-    <h5 style="margin: 0; text-align: left;">Dasbor Monitoring Absensi & Rute</h5>
+    <h5 style="margin: 0; text-align: left;">Panel Administrator Absensi</h5>
     <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
   </div>
 
-  <div class="filter-bar">
-    <div class="filter-item">
-      <label>Tanggal</label>
-      <input type="date" id="admin-tgl">
+  <div class="tabs">
+    <button id="tab-btn-monitor" class="tab-btn active" onclick="gantiTabAdmin('monitor')">Monitoring & Peta</button>
+    <button id="tab-btn-users" class="tab-btn" onclick="gantiTabAdmin('users')">Kelola Karyawan & Wajah</button>
+    <button id="tab-btn-setting" class="tab-btn" onclick="gantiTabAdmin('setting')">Pengaturan Radius Kantor</button>
+  </div>
+
+  <!-- TAB 1: MONITORING & PETA -->
+  <div id="admin-tab-monitor">
+    <div class="filter-bar">
+      <div class="filter-item">
+        <label>Tanggal</label>
+        <input type="date" id="admin-tgl">
+      </div>
+      <div class="filter-item">
+        <label>Karyawan</label>
+        <select id="admin-user">
+          <option value="ALL">Semua Karyawan</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-primary btn-sm" onclick="muatDataAdmin()">Tampilkan</button>
+        <button class="btn btn-success btn-sm" onclick="exportLaporanCSV()">Download Excel (CSV)</button>
+      </div>
     </div>
-    <div class="filter-item">
-      <label>Karyawan</label>
-      <select id="admin-user">
-        <option value="ALL">Semua Karyawan</option>
-      </select>
-    </div>
-    <div>
-      <button class="btn btn-primary btn-sm" onclick="muatDataAdmin()">Tampilkan Data</button>
+
+    <div id="admin-status" class="alert alert-info">Memuat data...</div>
+    <div id="admin-summary" class="alert alert-success hidden"></div>
+
+    <strong style="font-size: 14px;">Peta Lokasi Absen, Radius Kantor & Rute Pergerakan:</strong>
+    <div id="map-admin"></div>
+
+    <div class="table-wrap" style="margin-top: 18px;">
+      <strong style="font-size: 14px;">Rekap Sesi & Durasi Kerja:</strong>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Nama</th><th>Sesi</th><th>Masuk</th><th>Keluar</th><th>Durasi</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-admin">
+          <tr><td colspan="7">Memuat...</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
-  <div id="admin-status" class="alert alert-info">Memuat data...</div>
+  <!-- TAB 2: KELOLA KARYAWAN & RESET WAJAH -->
+  <div id="admin-tab-users" class="hidden">
+    <div class="grid-2">
+      <div class="panel-box">
+        <strong style="font-size: 14px; display: block; margin-bottom: 12px;">Tambah Karyawan Baru</strong>
+        <div class="form-group">
+          <label>User ID</label>
+          <input type="text" id="new-uid" placeholder="Contoh: USR02">
+        </div>
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" id="new-nama" placeholder="Contoh: Siti Aminah">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="text" id="new-pass" placeholder="Minimal 6 karakter">
+        </div>
+        <button class="btn btn-success" onclick="simpanKaryawanBaru()">Simpan Karyawan</button>
+      </div>
 
-  <strong style="font-size: 14px;">Peta Lokasi Absen & Rute Pergerakan:</strong>
-  <div id="map-admin"></div>
-
-  <div class="table-wrap" style="margin-top: 18px;">
-    <strong style="font-size: 14px;">Rekap Sesi Kehadiran:</strong>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th><th>Nama</th><th>Sesi</th><th>Masuk</th><th>Keluar</th><th>Status</th>
-        </tr>
-      </thead>
-      <tbody id="tabel-admin">
-        <tr><td colspan="6">Memuat...</td></tr>
-      </tbody>
-    </table>
+      <div class="panel-box">
+        <strong style="font-size: 14px; display: block; margin-bottom: 12px;">Daftar Karyawan & Status Wajah</strong>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Nama</th><th>Wajah</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="tabel-kelola-user">
+              <tr><td colspan="4">Memuat...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
 
-<script>
-  const API_URL = [
-    'https:/',
-    '/script.',
-    'google.com',
-    '/macros/s/',
-    'AKfycbySo0PGDu9hkbP95Qz-ajhje_X2sgFkXe7LPfsRGOOJzOecuAmqtf_LGIkp7MXbns7v',
-    '/exec'
-  ].join('');
+  <!-- TAB 3: PENGATURAN RADIUS GEOFENCING -->
+  <div id="admin-tab-setting" class="hidden">
+    <div class="panel-box" style="max-width: 500px;">
+      <strong style="font-size: 14px; display: block; margin-bottom: 12px;">Titik Koordinat & Batas Radius Kantor</strong>
+      <div class="form-group">
+        <label>Nama Lokasi / Kantor</label>
+        <input type="text" id="set-nama-lokasi" placeholder="Contoh: Kantor Pusat Jakarta">
+      </div>
+      <div class="form-group">
+        <label>Latitude Kantor</label>
+        <input type="number" step="any" id="set-lat" placeholder="-6.14880">
+      </div>
+      <div class="form-group">
+        <label>Longitude Kantor</label>
+Radius Maksimal (Meter) — Isi 0 untuk bebas dari mana saja
+Gunakan Lokasi GPS Saya Sekarang
+Simpan Pengaturan Radius
 
-  const CDN_FACE = [
-    'https:/',
-    '/cdn.jsdelivr.',
-    'net/npm/@vladmandic/face-api@1.7.13'
-  ].join('');
 
-  const CDN_LEAFLET = [
-    'https:/',
-    '/unpkg.',
-    'com/leaflet@1.9.4/dist'
-  ].join('');
-
-  let currentUser = null;
-  let modelsLoaded = false;
-  let videoStream = null;
-  let scanInterval = null;
-  let trackingInterval = null;
-  let statusAbsen = null;
-  let currentCoords = { lat: null, lng: null };
-  let isBlinkDetected = false;
-  let isFaceMatched = false;
-  let leafletMap = null;
-  let mapLayerGroup = null;
-
-  async function callApi(payload) {
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-    const text = await response.text();
-    try {
-      return JSON.parse(text);
-    } catch (e) {
-      throw new Error('Server mengirim HTML, bukan JSON. Cek versi deployment Code.gs.');
-    }
-  }
-
-  function muatEngineAI() {
-    return new Promise((resolve, reject) => {
-      if (typeof faceapi !== 'undefined') return resolve();
-      const s = document.createElement('script');
-      s.src = CDN_FACE + '/dist/face-api.js';
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error('Gagal mengunduh library AI dari internet.'));
-      document.head.appendChild(s);
-    });
-  }
-
-  function muatEnginePeta() {
-    return new Promise((resolve, reject) => {
-      if (typeof L !== 'undefined') return resolve();
-      const css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = CDN_LEAFLET + '/leaflet.css';
-      document.head.appendChild(css);
-
-      const js = document.createElement('script');
-      js.src = CDN_LEAFLET + '/leaflet.js';
-      js.onload = () => resolve();
-      js.onerror = () => reject(new Error('Gagal memuat library peta Leaflet.'));
-      document.head.appendChild(js);
-    });
-  }
-
-  async function loadFaceModels(statusElementId) {
-    if (modelsLoaded) return true;
-    const statusBox = document.getElementById(statusElementId);
-    try {
-      statusBox.className = 'alert alert-info';
-      statusBox.innerText = 'Mengunduh engine AI wajah...';
-      await muatEngineAI();
-
-      statusBox.innerText = 'Memuat model pengenalan wajah...';
-      const MODEL_URL = CDN_FACE + '/model';
-      await Promise.all([
-        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-      ]);
-      modelsLoaded = true;
-      return true;
-    } catch (err) {
-      statusBox.className = 'alert alert-danger';
-      statusBox.innerText = 'Gagal memuat AI: ' + err.message;
-      return false;
-    }
-  }
-
-  async function prosesLogin() {
-    const id = document.getElementById('login-id').value;
-    const pass = document.getElementById('login-pass').value;
-    const btn = document.getElementById('btn-login');
-    const msg = document.getElementById('login-msg');
-
-    if (!id || !pass) { msg.innerText = 'Isi ID dan Password!'; return; }
-    btn.disabled = true; btn.innerText = 'Memeriksa...'; msg.innerText = '';
-
-    try {
-      const res = await callApi({ action: 'login', userId: id, password: pass });
-      if (res.status === 'success') {
-        currentUser = res;
+const API_URL = [
+'https:/',
+'/script.',
+'google.com',
+'/macros/s/',
+'AKfycbySo0PGDu9hkbP95Qz-ajhje_X2sgFkXe7LPfsRGOOJzOecuAmqtf_LGIkp7MXbns7v',
+'/exec'
+].join('');
+const CDN_FACE = [
+'https:/',
+'/cdn.jsdelivr.',
+'net/npm/@vladmandic/face-api@1.7.13'
+].join('');
+const CDN_LEAFLET = [
+'https:/',
+'/unpkg.',
+'com/leaflet@1.9.4/dist'
+].join('');
+let currentUser = null;
+let modelsLoaded = false;
+let videoStream = null;
+let scanInterval = null;
+let trackingInterval = null;
+let statusAbsen = null;
+let currentCoords = { lat: null, lng: null };
+let isLocationValid = false;
+let isBlinkDetected = false;
+let isFaceMatched = false;
+let leafletMap = null;
+let mapLayerGroup = null;
+let lastAdminData = null;
+async function callApi(payload) {
+const response = await fetch(API_URL, {
+method: 'POST',
+redirect: 'follow',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify(payload)
+});
+const text = await response.text();
+try {
+return JSON.parse(text);
+} catch (e) {
+throw new Error('Server mengirim HTML, bukan JSON. Cek versi deployment Code.gs.');
+}
+}
+function muatEngineAI() {
+return new Promise((resolve, reject) => {
+if (typeof faceapi !== 'undefined') return resolve();
+const s = document.createElement('script');
+s.src = CDN_FACE + '/dist/face-api.js';
+s.onload = () => resolve();
+s.onerror = () => reject(new Error('Gagal mengunduh library AI dari internet.'));
+document.head.appendChild(s);
+});
+}
+function muatEnginePeta() {
+return new Promise((resolve, reject) => {
+if (typeof L !== 'undefined') return resolve();
+const css = document.createElement('link');
+css.rel = 'stylesheet';
+css.href = CDN_LEAFLET + '/leaflet.css';
+document.head.appendChild(css);
+const js = document.createElement('script');
+js.src = CDN_LEAFLET + '/leaflet.js';
+js.onload = () => resolve();
+js.onerror = () => reject(new Error('Gagal memuat library peta Leaflet.'));
+document.head.appendChild(js);
+});
+}
+async function loadFaceModels(statusElementId) {
+if (modelsLoaded) return true;
+const statusBox = document.getElementById(statusElementId);
+try {
+statusBox.className = 'alert alert-info';
+statusBox.innerText = 'Mengunduh engine AI wajah...';
+await muatEngineAI();
+statusBox.innerText = 'Memuat model pengenalan wajah...';
+const MODEL_URL = CDN_FACE + '/model';
+await Promise.all([
+faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+]);
+modelsLoaded = true;
+return true;
+} catch (err) {
+statusBox.className = 'alert alert-danger';
+statusBox.innerText = 'Gagal memuat AI: ' + err.message;
+return false;
+}
+}
+async function prosesLogin() {
+const id = document.getElementById('login-id').value;
+const pass = document.getElementById('login-pass').value;
+const btn = document.getElementById('btn-login');
+const msg = document.getElementById('login-msg');
+if (!id || !pass) { msg.innerText = 'Isi ID dan Password!'; return; }
+btn.disabled = true; btn.innerText = 'Memeriksa...'; msg.innerText = '';
+try {
+const res = await callApi({ action: 'login', userId: id, password: pass });
+if (res.status === 'success') {
+currentUser = res;
 document.getElementById('view-login').classList.add('hidden');
 if (res.role === 'Admin') {
 bukaHalamanAdmin();
@@ -324,13 +384,24 @@ bukaHalamanAbsensi();
 }
 btn.disabled = false; btn.innerText = 'Ambil & Simpan Data Wajah';
 }
+function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+const R = 6371000;
+const dLat = (lat2 - lat1) * Math.PI / 180;
+const dLon = (lon2 - lon1) * Math.PI / 180;
+const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+Math.sin(dLon / 2) * Math.sin(dLon / 2);
+const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+return Math.round(R * c);
+}
 async function bukaHalamanAbsensi() {
 document.getElementById('view-absensi').classList.remove('hidden');
 document.getElementById('abs-nama').innerText = currentUser.nama;
 isBlinkDetected = false;
 isFaceMatched = false;
-ambilLokasiGPS();
+isLocationValid = false;
 await muatStatusSesi();
+ambilLokasiGPS();
 await startCamera('video-abs');
 const ok = await loadFaceModels('liveness-status');
 if (ok) {
@@ -357,13 +428,30 @@ navigator.geolocation.getCurrentPosition(
 pos => {
 currentCoords.lat = pos.coords.latitude;
 currentCoords.lng = pos.coords.longitude;
+const geo = (statusAbsen && statusAbsen.geofence) ? statusAbsen.geofence : currentUser.geofence;
+if (geo && geo.radius > 0 && geo.lat !== 0 && geo.lng !== 0) {
+const jarak = hitungJarakMeter(currentCoords.lat, currentCoords.lng, geo.lat, geo.lng);
+if (jarak <= geo.radius) {
+isLocationValid = true;
+gpsBox.className = 'alert alert-success';
+gpsBox.innerText = 'Lokasi Valid (' + jarak + 'm dari ' + geo.namaLokasi + ', batas ' + geo.radius + 'm)';
+} else {
+isLocationValid = false;
+gpsBox.className = 'alert alert-danger';
+gpsBox.innerText = 'Di Luar Radius! Jarak Anda ' + jarak + 'm dari ' + geo.namaLokasi + ' (Maksimal ' + geo.radius + 'm)';
+}
+} else {
+isLocationValid = true;
 gpsBox.className = 'alert alert-success';
 gpsBox.innerText = 'GPS Terkunci: ' + currentCoords.lat.toFixed(5) + ', ' + currentCoords.lng.toFixed(5);
+}
 cekKelayakanAbsen();
 },
 err => {
+isLocationValid = false;
 gpsBox.className = 'alert alert-danger';
 gpsBox.innerText = 'Gagal akses GPS: Izinkan lokasi di browser Anda.';
+cekKelayakanAbsen();
 },
 { enableHighAccuracy: true }
 );
@@ -424,14 +512,20 @@ const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDete
 .withFaceLandmarks()
 .withFaceDescriptor();
 if (!detection) {
+isFaceMatched = false;
+isBlinkDetected = false;
+mataTertutup = false;
 statusBox.className = 'alert alert-warning';
-statusBox.innerText = 'Arahkan wajah ke kamera...';
+statusBox.innerText = 'Wajah tidak terlihat! Posisikan wajah tetap di kamera...';
+cekKelayakanAbsen();
 return;
 }
 if (savedDescriptor) {
 const distance = faceapi.euclideanDistance(savedDescriptor, detection.descriptor);
 if (distance > 0.5) {
 isFaceMatched = false;
+isBlinkDetected = false;
+mataTertutup = false;
 statusBox.className = 'alert alert-danger';
 statusBox.innerText = 'Wajah tidak cocok dengan akun yang login!';
 cekKelayakanAbsen();
@@ -456,17 +550,40 @@ return;
 }
 }
 statusBox.className = 'alert alert-success';
-statusBox.innerText = 'Verifikasi Wajah & Liveness Berhasil!';
+statusBox.innerText = 'Verifikasi Berhasil! Tetap hadap kamera dan klik tombol absen.';
 cekKelayakanAbsen();
 }, 350);
 }
 function cekKelayakanAbsen() {
 const btn = document.getElementById('btn-submit-absen');
-btn.disabled = !(isFaceMatched && isBlinkDetected && currentCoords.lat !== null && statusAbsen !== null);
+btn.disabled = !(isFaceMatched && isBlinkDetected && isLocationValid && currentCoords.lat !== null && statusAbsen !== null);
 }
 async function kirimAbsensi() {
 const btn = document.getElementById('btn-submit-absen');
+const video = document.getElementById('video-abs');
 btn.disabled = true;
+btn.innerText = 'Memverifikasi Ulang Wajah...';
+const cekUlang = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+.withFaceLandmarks()
+.withFaceDescriptor();
+if (!cekUlang) {
+alert('Gagal absen: Wajah harus tetap berada di depan kamera saat menekan tombol!');
+isFaceMatched = false;
+isBlinkDetected = false;
+await muatStatusSesi();
+return;
+}
+if (currentUser.faceDescriptor) {
+const savedDescriptor = new Float32Array(JSON.parse(currentUser.faceDescriptor));
+const distance = faceapi.euclideanDistance(savedDescriptor, cekUlang.descriptor);
+if (distance > 0.5) {
+alert('Gagal absen: Wajah di kamera saat ini tidak cocok dengan pemilik akun!');
+isFaceMatched = false;
+isBlinkDetected = false;
+await muatStatusSesi();
+return;
+}
+}
 btn.innerText = 'Menyimpan Absensi...';
 const payload = {
 action: 'catatAbsensi',
@@ -483,10 +600,22 @@ const res = await callApi(payload);
 alert(res.message);
 if (res.status === 'success') {
 isBlinkDetected = false;
+isFaceMatched = false;
 await muatStatusSesi();
 }
 } catch (err) {
 alert('Gagal menyimpan absensi: ' + err.message);
+}
+}
+function gantiTabAdmin(tabName) {
+['monitor', 'users', 'setting'].forEach(t => {
+document.getElementById('admin-tab-' + t).classList.add('hidden');
+document.getElementById('tab-btn-' + t).classList.remove('active');
+});
+document.getElementById('admin-tab-' + tabName).classList.remove('hidden');
+document.getElementById('tab-btn-' + tabName).classList.add('active');
+if (tabName === 'monitor' && leafletMap) {
+setTimeout(() => leafletMap.invalidateSize(), 200);
 }
 }
 async function bukaHalamanAdmin() {
@@ -506,6 +635,7 @@ async function muatDataAdmin() {
 const tgl = document.getElementById('admin-tgl').value;
 const filterUser = document.getElementById('admin-user').value;
 const statusBox = document.getElementById('admin-status');
+const summaryBox = document.getElementById('admin-summary');
 statusBox.className = 'alert alert-info';
 statusBox.innerText = 'Mengambil data absensi & koordinat...';
 const res = await callApi({ action: 'getDataAdmin', tanggal: tgl, filterUserId: filterUser });
@@ -514,39 +644,84 @@ statusBox.className = 'alert alert-danger';
 statusBox.innerText = res.message;
 return;
 }
+lastAdminData = res;
+if (res.geofence) {
+document.getElementById('set-nama-lokasi').value = res.geofence.namaLokasi || '';
+document.getElementById('set-lat').value = res.geofence.lat || '';
+document.getElementById('set-lng').value = res.geofence.lng || '';
+document.getElementById('set-radius').value = res.geofence.radius || 0;
+}
 const selectUser = document.getElementById('admin-user');
-if (selectUser.options.length <= 1 && res.users) {
+const currentSelected = selectUser.value;
+selectUser.innerHTML = '';
+const optAll = document.createElement('option');
+optAll.value = 'ALL';
+optAll.innerText = 'Semua Karyawan';
+selectUser.appendChild(optAll);
+const tbodyUser = document.getElementById('tabel-kelola-user');
+tbodyUser.innerHTML = '';
+if (res.users) {
 res.users.forEach(u => {
 const opt = document.createElement('option');
 opt.value = u.userId;
 opt.innerText = u.userId + ' - ' + u.nama;
 selectUser.appendChild(opt);
+const tr = document.createElement('tr');
+[u.userId, u.nama, u.hasFace ? 'Terdaftar' : 'Belum'].forEach(val => {
+const td = document.createElement('td');
+td.innerText = val;
+tr.appendChild(td);
 });
+const tdAksi = document.createElement('td');
+const btnReset = document.createElement('button');
+btnReset.className = 'btn btn-warning btn-xs';
+btnReset.innerText = 'Reset Wajah';
+btnReset.onclick = () => prosesResetWajah(u.userId, u.nama);
+tdAksi.appendChild(btnReset);
+tr.appendChild(tdAksi);
+tbodyUser.appendChild(tr);
+});
+selectUser.value = currentSelected || 'ALL';
 }
 const tbody = document.getElementById('tabel-admin');
 tbody.innerHTML = '';
+let totalMenitSemua = 0;
 if (res.absensi.length === 0) {
 const tr = document.createElement('tr');
 const td = document.createElement('td');
-td.colSpan = 6;
+td.colSpan = 7;
 td.innerText = 'Tidak ada data absensi pada tanggal ini';
 tr.appendChild(td);
 tbody.appendChild(tr);
+summaryBox.classList.add('hidden');
 } else {
 res.absensi.forEach(a => {
+totalMenitSemua += (a.durasiMenit || 0);
 const tr = document.createElement('tr');
-[a.userId, a.nama, 'Sesi ' + a.sesiKe, a.jamMasuk, a.jamKeluar, a.status].forEach(val => {
+[a.userId, a.nama, 'Sesi ' + a.sesiKe, a.jamMasuk, a.jamKeluar, a.durasiText, a.status].forEach(val => {
 const td = document.createElement('td');
 td.innerText = val;
 tr.appendChild(td);
 });
 tbody.appendChild(tr);
 });
+summaryBox.classList.remove('hidden');
+summaryBox.innerText = 'Total Akumulasi Durasi Kerja: ' + Math.floor(totalMenitSemua / 60) + ' Jam ' + (totalMenitSemua % 60) + ' Menit';
 }
 if (leafletMap && mapLayerGroup) {
 setTimeout(() => leafletMap.invalidateSize(), 200);
 mapLayerGroup.clearLayers();
 const bounds = new Array();
+if (res.geofence && res.geofence.radius > 0 && res.geofence.lat !== 0) {
+const centerKantor = [res.geofence.lat, res.geofence.lng];
+bounds.push(centerKantor);
+L.circle(centerKantor, {
+color: '#198754',
+fillColor: '#198754',
+fillOpacity: 0.12,
+radius: res.geofence.radius
+}).bindPopup('Area Kantor: ' + res.geofence.namaLokasi + ' (Radius ' + res.geofence.radius + 'm)').addTo(mapLayerGroup);
+}
 res.absensi.forEach(a => {
 if (a.latMasuk && a.lngMasuk) {
 const ptIn = [Number(a.latMasuk), Number(a.lngMasuk)];
@@ -584,6 +759,69 @@ leafletMap.fitBounds(bounds, { padding: [40, 40] });
 statusBox.className = 'alert alert-success';
 statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' sesi absensi pada tanggal ' + res.tanggal + '.';
 }
+async function simpanKaryawanBaru() {
+const userId = document.getElementById('new-uid').value;
+const nama = document.getElementById('new-nama').value;
+const password = document.getElementById('new-pass').value;
+if (!userId || !nama || !password) { alert('Lengkapi semua kolom!'); return; }
+const res = await callApi({ action: 'tambahUser', userId, nama, password, role: 'User' });
+alert(res.message);
+if (res.status === 'success') {
+document.getElementById('new-uid').value = '';
+document.getElementById('new-nama').value = '';
+document.getElementById('new-pass').value = '';
+await muatDataAdmin();
+}
+}
+async function prosesResetWajah(userId, nama) {
+if (!confirm('Reset data wajah untuk ' + nama + ' (' + userId + ')?')) return;
+const res = await callApi({ action: 'resetWajah', userId });
+alert(res.message);
+if (res.status === 'success') {
+await muatDataAdmin();
+}
+}
+function ambilLokasiAdminSekarang() {
+navigator.geolocation.getCurrentPosition(
+pos => {
+document.getElementById('set-lat').value = pos.coords.latitude.toFixed(6);
+document.getElementById('set-lng').value = pos.coords.longitude.toFixed(6);
+},
+err => alert('Gagal mengambil GPS: ' + err.message),
+{ enableHighAccuracy: true }
+);
+}
+async function simpanPengaturanLokasi() {
+const namaLokasi = document.getElementById('set-nama-lokasi').value;
+const lat = document.getElementById('set-lat').value;
+const lng = document.getElementById('set-lng').value;
+const radius = document.getElementById('set-radius').value;
+const res = await callApi({ action: 'simpanSettingLokasi', namaLokasi, lat, lng, radius });
+alert(res.message);
+if (res.status === 'success') {
+await muatDataAdmin();
+}
+}
+function exportLaporanCSV() {
+if (!lastAdminData || !lastAdminData.absensi || lastAdminData.absensi.length === 0) {
+alert('Tidak ada data untuk diunduh!');
+return;
+}
+const header = ['Tanggal', 'User_ID', 'Nama', 'Sesi_Ke', 'Jam_Masuk', 'Lat_Masuk', 'Lng_Masuk', 'Jam_Keluar', 'Lat_Keluar', 'Lng_Keluar', 'Durasi', 'Status'];
+const rows = lastAdminData.absensi.map(a => [
+lastAdminData.tanggal, a.userId, '"' + a.nama + '"', a.sesiKe,
+a.jamMasuk, a.latMasuk, a.lngMasuk, a.jamKeluar, a.latKeluar, a.lngKeluar,
+'"' + a.durasiText + '"', a.status
+].join(','));
+const csvContent = 'data:text/csv;charset=utf-8,' + [header.join(',')].concat(rows).join('\n');
+const encodedUri = encodeURI(csvContent);
+const link = document.createElement('a');
+link.setAttribute('href', encodedUri);
+link.setAttribute('download', 'Laporan_Absensi_' + lastAdminData.tanggal + '.csv');
+document.body.appendChild(link);
+link.click();
+document.body.removeChild(link);
+}
 function logout() {
 stopAllMedia();
 currentUser = null;
@@ -593,7 +831,6 @@ document.getElementById('view-admin').classList.add('hidden');
 document.getElementById('view-login').classList.remove('hidden');
 document.getElementById('login-pass').value = '';
 }
-
 </script>
 </body>
 </html>
