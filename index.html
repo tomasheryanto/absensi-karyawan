@@ -6,17 +6,18 @@
   <title>Absensi Pintar & Visit Plan</title>
   <style>
     * { box-sizing: border-box; }
-    body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 16px; color: #333; }
-    .card-box { max-width: 580px; margin: 16px auto; background: #fff; padding: 22px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-    .card-admin { max-width: 1120px; }
+    body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 14px; color: #333; }
+    .card-box { max-width: 1060px; margin: 12px auto; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .card-login { max-width: 440px; margin: 36px auto; }
+    .card-admin { max-width: 1160px; }
     h4, h5 { margin: 0 0 6px 0; text-align: center; font-size: 20px; }
     .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 16px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-    .form-group { margin-bottom: 11px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .form-group { margin-bottom: 10px; }
     label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
-    input, select { width: 100%; padding: 8px 11px; border: 1px solid #ccc; border-radius: 8px; font-size: 13px; background: #fff; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 13px; background: #fff; }
     input[readonly] { background: #e9ecef; color: #495057; cursor: not-allowed; }
-    .btn { width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    .btn { width: 100%; padding: 10px; border: none; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; margin-top: 6px; }
     .btn-sm { padding: 7px 13px; width: auto; margin-top: 0; font-size: 12px; }
     .btn-xs { padding: 4px 8px; width: auto; margin-top: 0; font-size: 11px; }
     .btn-primary { background: #0d6efd; color: #fff; }
@@ -26,36 +27,39 @@
     .btn-dark { background: #212529; color: #fff; }
     .btn-outline { background: transparent; border: 1px solid #ccc; color: #555; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .alert { padding: 9px 11px; border-radius: 8px; font-size: 13px; text-align: center; margin-bottom: 11px; line-height: 1.4; }
+    .alert { padding: 8px 10px; border-radius: 8px; font-size: 12px; text-align: center; margin-bottom: 9px; line-height: 1.4; }
     .alert-info { background: #cff4fc; color: #055160; }
     .alert-warning { background: #fff3cd; color: #664d03; }
     .alert-success { background: #d1e7dd; color: #0f5132; }
     .alert-danger { background: #f8d7da; color: #842029; }
-    .video-container { position: relative; width: 100%; border-radius: 10px; overflow: hidden; background: #000; min-height: 230px; margin-bottom: 12px; }
-    video { width: 100%; height: auto; display: block; transform: scaleX(-1); }
+    .video-container { position: relative; width: 100%; border-radius: 10px; overflow: hidden; background: #000; min-height: 210px; margin-bottom: 10px; }
+    video { width: 100%; height: auto; display: block; transform: scaleX(-1); max-height: 270px; object-fit: cover; }
     .hidden { display: none !important; }
     .msg-error { color: #dc3545; font-size: 13px; text-align: center; margin-top: 10px; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #e9ecef; }
+    .badge-div { background: #e0e7ff; color: #3730a3; }
     .badge-mobile { background: #cff4fc; color: #055160; }
     .badge-kantor { background: #d1e7dd; color: #0f5132; }
     .badge-pending { background: #fff3cd; color: #664d03; }
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid #dee2e6; padding: 7px 6px; text-align: center; }
+    th, td { border: 1px solid #dee2e6; padding: 6px 5px; text-align: center; }
     th { background: #f8f9fa; }
     .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
-    .filter-item { flex: 1; min-width: 140px; }
+    .filter-item { flex: 1; min-width: 130px; }
     #map-admin { width: 100%; height: 390px; border-radius: 12px; border: 1px solid #ccc; margin-top: 8px; z-index: 1; }
     #map-plan-picker { width: 100%; height: 220px; border-radius: 8px; border: 1px solid #ccc; margin-top: 8px; z-index: 1; }
     .tabs { display: flex; gap: 8px; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn { padding: 8px 14px; border: none; border-radius: 8px; background: #e9ecef; font-weight: bold; cursor: pointer; font-size: 12px; }
     .tab-btn.active { background: #0d6efd; color: #fff; }
+    .user-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; align-items: start; }
+    @media (max-width: 820px) { .user-split { grid-template-columns: 1fr; } }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpi-card { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0d6efd; border-radius: 10px; padding: 10px 12px; }
     .kpi-label { font-size: 11px; color: #64748b; font-weight: 600; }
-    .kpi-val { font-size: 16px; font-weight: bold; color: #0f172a; margin-top: 2px; }
-    .panel-box { border: 1px solid #dee2e6; border-radius: 10px; padding: 13px; background: #fafafa; margin-bottom: 12px; }
+    .kpi-val { font-size: 15px; font-weight: bold; color: #0f172a; margin-top: 2px; }
+    .panel-box { border: 1px solid #dee2e6; border-radius: 10px; padding: 12px; background: #fafafa; margin-bottom: 10px; }
     .row-2 { display: flex; gap: 8px; }
     .row-2 > div { flex: 1; }
     #area-cetak-laporan { background: #fff; padding: 14px; border-radius: 10px; border: 1px solid #e2e8f0; }
@@ -66,22 +70,20 @@
     .badge-map-plan { background: #fd7e14 !important; color: #fff !important; border: none !important; border-radius: 12px !important; padding: 3px 8px !important; font-size: 10px !important; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
     .map-legend { background: rgba(255,255,255,0.94); padding: 8px 11px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); font-size: 11px; line-height: 1.6; }
     .dot-leg { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
-    .section-divider { border-top: 2px solid #e9ecef; margin-top: 18px; padding-top: 14px; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
-    .cal-head { text-align: center; font-weight: bold; font-size: 11px; padding: 5px; background: #e9ecef; border-radius: 5px; }
-    .cal-cell { min-height: 82px; border: 1px solid #dee2e6; border-radius: 7px; padding: 4px; background: #fff; font-size: 10px; transition: 0.15s; cursor: pointer; }
-    .cal-cell:hover { border-color: #0d6efd; box-shadow: 0 2px 6px rgba(13,110,253,0.15); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; }
+    .cal-head { text-align: center; font-weight: bold; font-size: 11px; padding: 4px; background: #e9ecef; border-radius: 5px; }
+    .cal-cell { height: 66px; border: 1px solid #dee2e6; border-radius: 7px; padding: 4px; background: #fff; font-size: 10px; transition: 0.15s; cursor: pointer; overflow: hidden; }
+    .cal-cell:hover { border-color: #0d6efd; box-shadow: 0 2px 6px rgba(13,110,253,0.18); }
     .cal-empty { background: #f8f9fa; border: 1px dashed #e2e8f0; cursor: default; }
     .cal-hadir { background: #f0fdf4; border-color: #86efac; }
     .cal-warn { background: #fffbeb; border-color: #fcd34d; }
     .cal-plan-only { background: #f5f3ff; border-color: #c4b5fd; }
-    .cal-date { font-weight: bold; font-size: 12px; margin-bottom: 3px; color: #212529; }
-    .cal-tag-in { display: block; background: #198754; color: #fff; border-radius: 3px; padding: 1px 3px; margin-bottom: 2px; font-size: 9px; font-weight: bold; }
-    .cal-tag-out { display: block; background: #dc3545; color: #fff; border-radius: 3px; padding: 1px 3px; margin-bottom: 2px; font-size: 9px; font-weight: bold; }
-    .cal-tag-miss { display: block; background: #fd7e14; color: #fff; border-radius: 3px; padding: 1px 3px; margin-bottom: 2px; font-size: 9px; font-weight: bold; }
-    .cal-tag-plan { display: block; background: #6f42c1; color: #fff; border-radius: 3px; padding: 1px 3px; margin-bottom: 2px; font-size: 9px; font-weight: bold; }
-    .search-results { border: 1px solid #0d6efd; border-radius: 6px; max-height: 140px; overflow-y: auto; background: #fff; margin-top: 4px; }
-    .search-item { padding: 7px 10px; font-size: 12px; border-bottom: 1px solid #eee; cursor: pointer; }
+    .cal-date { font-weight: bold; font-size: 11px; margin-bottom: 2px; color: #212529; }
+    .cal-tag-sum { display: block; background: #198754; color: #fff; border-radius: 3px; padding: 1px 4px; margin-bottom: 2px; font-size: 9px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-tag-warn { display: block; background: #fd7e14; color: #fff; border-radius: 3px; padding: 1px 4px; margin-bottom: 2px; font-size: 9px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-tag-plan { display: block; background: #6f42c1; color: #fff; border-radius: 3px; padding: 1px 4px; font-size: 9px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .search-results { border: 1px solid #0d6efd; border-radius: 6px; max-height: 130px; overflow-y: auto; background: #fff; margin-top: 4px; }
+    .search-item { padding: 6px 10px; font-size: 12px; border-bottom: 1px solid #eee; cursor: pointer; }
     .search-item:hover { background: #e7f1ff; }
     @media print {
       body { background: #fff; padding: 0; }
@@ -93,7 +95,7 @@
 </head>
 <body>
 
-<div class="card-box" id="view-login">
+<div class="card-box card-login" id="view-login">
   <h4>Sistem Absensi & Visit Plan</h4>
   <div class="subtitle">Masuk menggunakan ID dan Password</div>
   <div class="form-group"><label>User ID</label><input type="text" id="login-id" placeholder="Contoh: USR01 atau admin"></div>
@@ -102,7 +104,7 @@
   <div id="login-msg" class="msg-error"></div>
 </div>
 
-<div class="card-box hidden" id="view-register-face">
+<div class="card-box card-login hidden" id="view-register-face">
   <div class="top-bar">
     <h5 style="margin:0;text-align:left;">Registrasi Wajah</h5>
     <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
@@ -116,37 +118,45 @@
 <div class="card-box hidden" id="view-absensi">
   <div class="top-bar">
     <div>
-      <h5 style="margin:0;text-align:left;">Halo, <span id="abs-nama"></span></h5>
+
+            <h5 style="margin:0;text-align:left;">Halo, <span id="abs-nama"></span> <span id="abs-divisi" class="badge badge-div">Umum</span></h5>
       <div style="font-size:12px;color:#666;margin-top:2px;">Tanggal: <span id="abs-tgl" class="badge">-</span> | Sesi ke-<span id="abs-sesi" class="badge">1</span></div>
     </div>
     <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
   </div>
-  <div class="tabs">
 
-        <button id="utab-btn-absen" class="tab-btn active" onclick="gantiTabUser('absen')">Absensi & Kamera</button>
+  <div class="tabs">
+    <button id="utab-btn-absen" class="tab-btn active" onclick="gantiTabUser('absen')">Absensi & Kamera</button>
     <button id="utab-btn-plan" class="tab-btn" onclick="gantiTabUser('plan')">Rencana Kunjungan (Plan)</button>
   </div>
 
   <div id="user-tab-absen">
-    <div id="plan-selector-box" class="panel-box hidden" style="padding:10px;margin-bottom:10px;">
-      <label id="plan-selector-label">Pilih Tujuan Kunjungan Hari Ini:</label>
-      <select id="select-plan-aktif" onchange="pilihTujuanKunjungan()"></select>
-    </div>
-    <div id="plan-banner" class="alert alert-info">Memeriksa rencana kunjungan hari ini...</div>
-    <div id="gps-status" class="alert alert-info">Mengambil titik koordinat GPS...</div>
-    <div id="liveness-status" class="alert alert-warning">Menyiapkan kamera & AI...</div>
-    <div class="video-container"><video id="video-abs" autoplay muted playsinline></video></div>
-    <button id="btn-submit-absen" class="btn btn-success" disabled onclick="kirimAbsensi()">Verifikasi Selesai - Klik untuk Absen</button>
+    <div class="user-split">
+      <div>
+        <div id="plan-selector-box" class="panel-box hidden" style="padding:9px;margin-bottom:9px;">
+          <label id="plan-selector-label">Pilih Tujuan Kunjungan Hari Ini:</label>
+          <select id="select-plan-aktif" onchange="pilihTujuanKunjungan()"></select>
+        </div>
+        <div id="plan-banner" class="alert alert-info">Memeriksa rencana kunjungan hari ini...</div>
+        <div id="gps-status" class="alert alert-info">Mengambil titik koordinat GPS...</div>
+        <div id="liveness-status" class="alert alert-warning">Menyiapkan kamera & AI...</div>
+        <div class="video-container"><video id="video-abs" autoplay muted playsinline></video></div>
+        <button id="btn-submit-absen" class="btn btn-success" disabled onclick="kirimAbsensi()">Verifikasi Selesai - Klik untuk Absen</button>
+      </div>
 
-    <div class="table-wrap">
-      <strong style="font-size: 13px;">Riwayat Sesi Hari Ini:</strong>
-      <table>
-        <thead><tr><th>Sesi</th><th>Masuk</th><th>Keluar</th></tr></thead>
-        <tbody id="tabel-riwayat"><tr><td colspan="3">Memuat...</td></tr></tbody>
-      </table>
+      <div>
+        <div class="panel-box" style="background:#fff;margin-bottom:10px;">
+          <strong style="font-size:13px;">Riwayat Sesi Hari Ini:</strong>
+          <div class="table-wrap" style="max-height:145px;overflow-y:auto;">
+            <table>
+              <thead><tr><th>Sesi</th><th>Masuk</th><th>Keluar</th></tr></thead>
+              <tbody id="tabel-riwayat"><tr><td colspan="3">Memuat...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="user-kal-inline" class="panel-box" style="background:#fff;margin-bottom:0;"></div>
+      </div>
     </div>
-
-    <div id="user-kal-inline" class="section-divider"></div>
   </div>
 
   <div id="user-tab-plan" class="hidden"></div>
@@ -198,7 +208,7 @@ function bangunUIUserTabs() {
   if (planTab && planTab.children.length === 0) {
     const boxForm = el('div', { className: 'panel-box' }, [
       el('strong', { style: 'font-size:14px;display:block;margin-bottom:8px;', innerText: 'Buat Rencana Kunjungan (Radius Otomatis 100m)' }),
-      buatInputGroup('Tanggal Kunjungan (Otomatis Memfilter Daftar di Bawah)', { type: 'date', id: 'plan-tgl', onchange: muatDaftarPlanUserByTanggal }),
+      buatInputGroup('Tanggal Kunjungan (Otomatis Memfilter Daftar di Sebelah)', { type: 'date', id: 'plan-tgl', onchange: muatDaftarPlanUserByTanggal }),
       el('div', { className: 'form-group' }, [
         el('label', { innerText: 'Pilih dari Lokasi Tersimpan (Rute Sebelumnya)' }),
         el('select', { id: 'select-saved-place', onchange: pilihSavedPlace }, [el('option', { value: '', innerText: '-- Pilih lokasi tersimpan atau cari baru di bawah --' })])
@@ -228,28 +238,30 @@ function bangunUIUserTabs() {
         el('button', { className: 'btn btn-success btn-sm', innerText: '+ Simpan ke Rencana', onclick: simpanVisitPlanBaru })
       ])
     ]);
-    planTab.appendChild(boxForm);
 
-    const tblPlan = el('div', { className: 'table-wrap' }, [
+    const tblPlan = el('div', { className: 'panel-box', style: 'background:#fff;' }, [
       el('strong', { id: 'judul-daftar-plan-user', style: 'font-size:13px;', innerText: 'Daftar Rencana Kunjungan:' }),
-      el('table', {}, [
-        el('thead', {}, [el('tr', {}, ['No', 'Tujuan & PIC', 'Keperluan', 'Status', 'Aksi'].map(h => el('th', { innerText: h })))]),
-        el('tbody', { id: 'tabel-user-plans' }, [el('tr', {}, [el('td', { colspan: '5', innerText: 'Memuat...' })])])
+      el('div', { className: 'table-wrap' }, [
+        el('table', {}, [
+          el('thead', {}, [el('tr', {}, ['No', 'Tujuan & PIC', 'Keperluan', 'Status', 'Aksi'].map(h => el('th', { innerText: h })))]),
+          el('tbody', { id: 'tabel-user-plans' }, [el('tr', {}, [el('td', { colspan: '5', innerText: 'Memuat...' })])])
+        ])
       ])
     ]);
-    planTab.appendChild(tblPlan);
+
+    planTab.appendChild(el('div', { className: 'user-split' }, [boxForm, tblPlan]));
   }
 
   const kalInline = document.getElementById('user-kal-inline');
   if (kalInline && kalInline.children.length === 0) {
-    const headerRow = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;' }, [
-      el('strong', { style: 'font-size:14px;', innerText: 'Kalender Kehadiran & Rencana Kunjungan Saya:' }),
-      el('input', { type: 'month', id: 'user-kal-bulan', style: 'width:auto;padding:5px 8px;font-size:12px;', onchange: muatKalenderUser })
+    const headerRow = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;' }, [
+      el('strong', { style: 'font-size:13px;', innerText: 'Kalender Kehadiran & Visit Plan Saya:' }),
+      el('input', { type: 'month', id: 'user-kal-bulan', style: 'width:auto;padding:4px 8px;font-size:12px;', onchange: muatKalenderUser })
     ]);
     kalInline.appendChild(headerRow);
-    kalInline.appendChild(el('div', { id: 'user-kal-summary', className: 'alert alert-info', style: 'font-size:12px;padding:7px;', innerText: 'Memuat kalender...' }));
+    kalInline.appendChild(el('div', { id: 'user-kal-summary', className: 'alert alert-info', style: 'font-size:11px;padding:6px;', innerText: 'Memuat kalender...' }));
     kalInline.appendChild(el('div', { id: 'user-wadah-kalender' }));
-    kalInline.appendChild(el('div', { id: 'user-kal-detail-tgl', className: 'panel-box hidden', style: 'margin-top:10px;font-size:12px;' }));
+    kalInline.appendChild(el('div', { id: 'user-kal-detail-tgl', className: 'panel-box hidden', style: 'margin-top:8px;font-size:12px;max-height:160px;overflow-y:auto;' }));
   }
 }
 
@@ -258,27 +270,27 @@ function bangunUIAdmin() {
   if (tabsBar && tabsBar.children.length === 0) {
     tabsBar.appendChild(el('button', { id: 'tab-btn-monitor', className: 'tab-btn active', innerText: 'Monitoring & Laporan Visual', onclick: () => gantiTabAdmin('monitor') }));
     tabsBar.appendChild(el('button', { id: 'tab-btn-kalender', className: 'tab-btn', innerText: 'Kalender Absensi & Visit Plan', onclick: () => gantiTabAdmin('kalender') }));
-    tabsBar.appendChild(el('button', { id: 'tab-btn-users', className: 'tab-btn', innerText: 'Kelola Karyawan & Radius Lokasi', onclick: () => gantiTabAdmin('users') }));
+    tabsBar.appendChild(el('button', { id: 'tab-btn-users', className: 'tab-btn', innerText: 'Kelola Karyawan, Divisi & Lokasi', onclick: () => gantiTabAdmin('users') }));
   }
 
   const mon = document.getElementById('admin-tab-monitor');
   if (mon && mon.children.length === 0) {
     const fBar = el('div', { className: 'filter-bar no-print' }, [
-      el('div', { className: 'filter-item' }, [el('label', { innerText: 'Tanggal (Bisa Pilih Jadwal Mendatang)' }), el('input', { type: 'date', id: 'admin-tgl' })]),
-      el('div', { className: 'filter-item' }, [el('label', { innerText: 'Karyawan' }), el('select', { id: 'admin-user' }, [el('option', { value: 'ALL', innerText: 'Semua Karyawan' })])]),
-      el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
-        el('button', { className: 'btn btn-primary btn-sm', innerText: 'Tampilkan', onclick: muatDataAdmin }),
-        el('button', { className: 'btn btn-warning btn-sm', id: 'btn-dl-png', innerText: 'Download Gambar (PNG)', onclick: downloadLaporanGambar }),
-        el('button', { className: 'btn btn-dark btn-sm', innerText: 'Cetak / PDF', onclick: () => window.print() }),
-        el('button', { className: 'btn btn-success btn-sm', innerText: 'Excel (CSV)', onclick: exportLaporanCSV })
-      ])
-    ]);
-    mon.appendChild(fBar);
-
-    const boxPending = el('div', { id: 'admin-pending-box', className: 'panel-box hidden no-print', style: 'background:#fffbeb;border-color:#fcd34d;' }, [
-      el('strong', { style: 'font-size:13px;color:#92400e;display:block;margin-bottom:6px;', innerText: 'Permintaan Penghapusan Visit Plan Menunggu Persetujuan Admin:' }),
-      el('div', { className: 'table-wrap', style: 'margin-top:4px;' }, [
-        el('table', {}, [
+      el('div', { className: 'filter-item' }, [el('label', { innerText: 'Tanggal' }), el('input', { type: 'date', id: 'admin-tgl' })]),
+      el('div', { className: 'filter-item' }, [el('label', { innerText: 'Divisi' }), el('select', { id: 'admin-divisi', onchange: muatDataAdmin }, [el('option', { value: 'ALL', innerText: 'Semua Divisi' })])]),
+el('div', { className: 'filter-item' }, [el('label', { innerText: 'Karyawan' }), el('select', { id: 'admin-user' }, [el('option', { value: 'ALL', innerText: 'Semua Karyawan' })])]),
+el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
+el('button', { className: 'btn btn-primary btn-sm', innerText: 'Tampilkan', onclick: muatDataAdmin }),
+el('button', { className: 'btn btn-warning btn-sm', id: 'btn-dl-png', innerText: 'Download PNG', onclick: downloadLaporanGambar }),
+el('button', { className: 'btn btn-dark btn-sm', innerText: 'Cetak / PDF', onclick: () => window.print() }),
+el('button', { className: 'btn btn-success btn-sm', innerText: 'Excel (CSV)', onclick: exportLaporanCSV })
+])
+]);
+mon.appendChild(fBar);
+const boxPending = el('div', { id: 'admin-pending-box', className: 'panel-box hidden no-print', style: 'background:#fffbeb;border-color:#fcd34d;' }, [
+el('strong', { style: 'font-size:13px;color:#92400e;display:block;margin-bottom:6px;', innerText: 'Permintaan Penghapusan Visit Plan Menunggu Persetujuan Admin:' }),
+el('div', { className: 'table-wrap', style: 'margin-top:4px;' }, [
+el('table', {}, [
 el('thead', {}, [el('tr', {}, ['Tanggal', 'Karyawan', 'Tujuan', 'PIC & Keperluan', 'Alasan User', 'Keputusan'].map(h => el('th', { innerText: h })))]),
 el('tbody', { id: 'tabel-pending-hapus' })
 ])
@@ -291,6 +303,7 @@ el('div', {}, [
 el('strong', { style: 'font-size:16px;color:#0d6efd;', innerText: 'DASHBOARD LAPORAN ABSENSI, VISIT PLAN & RUTE' }),
 el('div', { style: 'font-size:12px;color:#555;margin-top:2px;' }, [
 document.createTextNode('Tanggal: '), el('b', { id: 'rep-tgl', innerText: '-' }),
+document.createTextNode(' | Divisi: '), el('b', { id: 'rep-divisi', innerText: 'Semua Divisi' }),
 document.createTextNode(' | Karyawan: '), el('b', { id: 'rep-karyawan', innerText: 'Semua Karyawan' })
 ])
 ])
@@ -305,7 +318,7 @@ const tblAbs = el('div', { className: 'panel-box', style: 'background:#fff;margi
 el('strong', { style: 'font-size:13px;', innerText: 'A. Rekap Sesi Kehadiran:' }),
 el('div', { className: 'table-wrap' }, [
 el('table', {}, [
-el('thead', {}, [el('tr', {}, ['ID', 'Nama', 'Sesi', 'Masuk', 'Keluar', 'Durasi', 'Status'].map(h => el('th', { innerText: h })))]),
+el('thead', {}, [el('tr', {}, ['Divisi', 'Nama', 'Sesi', 'Masuk', 'Keluar', 'Durasi', 'Status'].map(h => el('th', { innerText: h })))]),
 el('tbody', { id: 'tabel-admin' }, [el('tr', {}, [el('td', { colspan: '7', innerText: 'Memuat...' })])])
 ])
 ])
@@ -342,19 +355,22 @@ const kal = document.getElementById('admin-tab-kalender');
 if (kal && kal.children.length === 0) {
 const kBar = el('div', { className: 'filter-bar' }, [
 el('div', { className: 'filter-item' }, [el('label', { innerText: 'Pilih Bulan & Tahun' }), el('input', { type: 'month', id: 'kal-bulan' })]),
+el('div', { className: 'filter-item' }, [el('label', { innerText: 'Divisi' }), el('select', { id: 'kal-divisi', onchange: muatKalenderBulanan }, [el('option', { value: 'ALL', innerText: 'Semua Divisi' })])]),
 el('div', { className: 'filter-item' }, [el('label', { innerText: 'Karyawan' }), el('select', { id: 'kal-user' }, [el('option', { value: 'ALL', innerText: 'Semua Karyawan' })])]),
 el('div', {}, [el('button', { className: 'btn btn-primary btn-sm', innerText: 'Muat Kalender', onclick: muatKalenderBulanan })])
 ]);
 kal.appendChild(kBar);
-kal.appendChild(el('div', { id: 'kal-status', className: 'alert alert-info', innerText: 'Pilih bulan dan karyawan untuk melihat jadwal absensi & visit plan pada kalender.' }));
+kal.appendChild(el('div', { id: 'kal-status', className: 'alert alert-info', innerText: 'Pilih bulan, divisi, atau karyawan untuk melihat kalender absensi & visit plan.' }));
 kal.appendChild(el('div', { id: 'wadah-kalender' }));
 }
 const wadah = document.getElementById('admin-tab-users');
 if (wadah && wadah.children.length === 0) {
+wadah.appendChild(el('datalist', { id: 'list-divisi-saran' }));
 const boxTambah = el('div', { className: 'panel-box' }, [
-el('strong', { style: 'font-size:14px;display:block;margin-bottom:10px;', innerText: 'Tambah Karyawan Baru' }),
+el('strong', { style: 'font-size:14px;display:block;margin-bottom:10px;', innerText: 'Tambah Karyawan Baru & Buat Divisi' }),
 buatInputGroup('User ID', { type: 'text', id: 'new-uid', placeholder: 'Contoh: MKT01' }),
 buatInputGroup('Nama Lengkap', { type: 'text', id: 'new-nama', placeholder: 'Contoh: Budi Marketing' }),
+buatInputGroup('Divisi (Pilih atau Ketik Nama Divisi Baru)', { type: 'text', id: 'new-divisi', list: 'list-divisi-saran', placeholder: 'Contoh: Sales, Operasional, Teknisi' }),
 buatInputGroup('Password', { type: 'text', id: 'new-pass', placeholder: 'Minimal 6 karakter' }),
 el('div', { className: 'row-2' }, [
 buatInputGroup('Latitude Target', { type: 'number', step: 'any', id: 'new-lat', value: '0' }),
@@ -365,8 +381,9 @@ el('button', { className: 'btn btn-outline btn-sm', style: 'margin-bottom:6px;',
 el('button', { className: 'btn btn-success', innerText: 'Simpan Karyawan Baru', onclick: simpanKaryawanBaru })
 ]);
 const boxEdit = el('div', { className: 'panel-box' }, [
-el('strong', { style: 'font-size:14px;display:block;margin-bottom:10px;', innerText: 'Atur / Ubah Radius Lokasi Karyawan' }),
+el('strong', { style: 'font-size:14px;display:block;margin-bottom:10px;', innerText: 'Atur Divisi & Radius Lokasi Karyawan' }),
 el('div', { className: 'form-group' }, [el('label', { innerText: 'Pilih Karyawan' }), el('select', { id: 'edit-loc-uid', onchange: pilihUserEditLokasi })]),
+buatInputGroup('Divisi Karyawan (Pilih atau Ketik Divisi Baru)', { type: 'text', id: 'edit-divisi', list: 'list-divisi-saran', placeholder: 'Contoh: Marketing' }),
 el('div', { className: 'row-2' }, [
 buatInputGroup('Latitude Target', { type: 'number', step: 'any', id: 'edit-lat', value: '0' }),
 buatInputGroup('Longitude Target', { type: 'number', step: 'any', id: 'edit-lng', value: '0' })
@@ -376,14 +393,14 @@ el('div', { className: 'row-2', style: 'margin-bottom:6px;' }, [
 el('button', { className: 'btn btn-outline btn-sm', innerText: 'Ambil GPS Sekarang', onclick: () => isiGpsForm('edit') }),
 el('button', { className: 'btn btn-warning btn-sm', innerText: 'Set Mode Visit Plan (0m)', onclick: setModeBebas })
 ]),
-el('button', { className: 'btn btn-primary', innerText: 'Update Lokasi Karyawan', onclick: simpanUpdateLokasiUser })
+el('button', { className: 'btn btn-primary', innerText: 'Update Divisi & Lokasi Karyawan', onclick: simpanUpdateLokasiUser })
 ]);
 wadah.appendChild(el('div', { className: 'grid-2' }, [boxTambah, boxEdit]));
 wadah.appendChild(el('div', { className: 'table-wrap', style: 'margin-top:18px;' }, [
-el('strong', { style: 'font-size:14px;', innerText: 'Daftar Karyawan, Mode Lokasi & Status Wajah' }),
+el('strong', { style: 'font-size:14px;', innerText: 'Daftar Karyawan, Divisi, Mode Lokasi & Status Wajah' }),
 el('table', {}, [
-el('thead', {}, [el('tr', {}, ['ID', 'Nama', 'Mode Lokasi', 'Koordinat Target', 'Wajah', 'Aksi'].map(h => el('th', { innerText: h })))]),
-el('tbody', { id: 'tabel-kelola-user' }, [el('tr', {}, [el('td', { colspan: '6', innerText: 'Memuat...' })])])
+el('thead', {}, [el('tr', {}, ['ID', 'Nama', 'Divisi', 'Mode Lokasi', 'Koordinat Target', 'Wajah', 'Aksi'].map(h => el('th', { innerText: h })))]),
+el('tbody', { id: 'tabel-kelola-user' }, [el('tr', {}, [el('td', { colspan: '7', innerText: 'Memuat...' })])])
 ])
 ]));
 }
@@ -432,12 +449,15 @@ el('tbody', { id: 'tabel-kelola-user' }, [el('tr', {}, [el('td', { colspan: '6',
     if (recs.length === 0 && dayPlans.length === 0) {
       cell.appendChild(el('div', { style: 'color:#aaa;font-size:10px;', innerText: '-' }));
     } else {
-      recs.forEach(r => {
-        const prefix = showUserPrefix ? (r.userId + ': ') : '';
-        cell.appendChild(el('span', { className: 'cal-tag-in', innerText: prefix + 'IN ' + r.jamMasuk.slice(0, 5) }));
-        if (r.jamKeluar && r.jamKeluar !== '-') cell.appendChild(el('span', { className: 'cal-tag-out', innerText: prefix + 'OUT ' + r.jamKeluar.slice(0, 5) }));
-        else cell.appendChild(el('span', { className: 'cal-tag-miss', innerText: prefix + 'OUT -' }));
-      });
+      if (recs.length > 0) {
+        const firstIn = recs.at(0).jamMasuk.slice(0, 5);
+        const lastRec = recs.at(recs.length - 1);
+        const lastOut = (lastRec.jamKeluar && lastRec.jamKeluar !== '-') ? lastRec.jamKeluar.slice(0, 5) : 'Aktif';
+        const labelRingkas = showUserPrefix
+          ? (recs.length + ' Sesi Hadir')
+          : (recs.length + ' Sesi (' + firstIn + '-' + lastOut + ')');
+        cell.appendChild(el('span', { className: hasUnfinished ? 'cal-tag-warn' : 'cal-tag-sum', innerText: labelRingkas }));
+      }
       if (dayPlans.length > 0) {
         cell.appendChild(el('span', { className: 'cal-tag-plan', innerText: 'Plan: ' + dayPlans.length + ' lokasi' }));
       }
@@ -607,6 +627,7 @@ async function bukaHalamanAbsensi() {
   bangunUIUserTabs();
   document.getElementById('view-absensi').classList.remove('hidden');
   document.getElementById('abs-nama').innerText = currentUser.nama;
+  document.getElementById('abs-divisi').innerText = currentUser.divisi || 'Umum';
   isBlinkDetected = false; isFaceMatched = false; isLocationValid = false;
   const today = new Date().toISOString().split('T').at(0);
   document.getElementById('plan-tgl').value = today;
@@ -615,11 +636,10 @@ async function bukaHalamanAbsensi() {
   await muatStatusSesi();
   muatKalenderUser();
   ambilLokasiGPS();
-  await startCamera('video-abs');
-  const ok = await loadFaceModels('liveness-status');
-  if (ok) mulaiDeteksiWajahDanKedipan();
-
-  trackingInterval = setInterval(() => {
+await startCamera('video-abs');
+const ok = await loadFaceModels('liveness-status');
+if (ok) mulaiDeteksiWajahDanKedipan();
+trackingInterval = setInterval(() => {
 if (statusAbsen && statusAbsen.mode === 'CHECK_OUT' && currentCoords.lat !== null) {
 navigator.geolocation.getCurrentPosition(pos => {
 currentCoords.lat = pos.coords.latitude; currentCoords.lng = pos.coords.longitude;
@@ -987,7 +1007,7 @@ const detailBox = document.getElementById('user-kal-detail-tgl');
 if (!bulan || !currentUser) return;
 sumBox.className = 'alert alert-info'; sumBox.innerText = 'Memuat kalender bulan ' + bulan + '...';
 detailBox.classList.add('hidden');
-const res = await callApi({ action: 'getKalenderBulanan', bulan, userId: currentUser.userId });
+const res = await callApi({ action: 'getKalenderBulanan', bulan, userId: currentUser.userId, filterDivisi: 'ALL' });
 if (res.status !== 'success') { sumBox.className = 'alert alert-danger'; sumBox.innerText = res.message; return; }
 const stats = renderGridKalender(wadah, bulan, res.data, res.plans, false, (tglStr, recs, dayPlans) => {
 detailBox.classList.remove('hidden');
@@ -1005,7 +1025,7 @@ detailBox.appendChild(el('div', { style: 'margin-top:4px;color:#0f5132;', innerT
 }
 });
 sumBox.className = 'alert alert-success';
-sumBox.innerText = 'Hadir: ' + stats.totalHari + ' Hari (' + Math.floor(stats.totalMenit / 60) + 'j ' + (stats.totalMenit % 60) + 'm) | Total Visit Plan: ' + stats.totalPlans + ' Lokasi (Klik tanggal untuk detail)';
+sumBox.innerText = 'Hadir: ' + stats.totalHari + ' Hari (' + Math.floor(stats.totalMenit / 60) + 'j ' + (stats.totalMenit % 60) + 'm) | Visit Plan: ' + stats.totalPlans + ' Lokasi (Klik tanggal)';
 }
 function gantiTabAdmin(tabName) {
 ['monitor', 'kalender', 'users'].forEach(t => {
@@ -1058,13 +1078,27 @@ if (res.status === 'success') await muatDataAdmin();
 async function muatDataAdmin() {
 bangunUIAdmin();
 const tgl = document.getElementById('admin-tgl').value;
+const filterDivisi = document.getElementById('admin-divisi').value;
 const filterUser = document.getElementById('admin-user').value;
 const statusBox = document.getElementById('admin-status');
-statusBox.className = 'alert alert-info'; statusBox.innerText = 'Mengambil data absensi, jadwal visit & koordinat...';
-const res = await callApi({ action: 'getDataAdmin', tanggal: tgl, filterUserId: filterUser });
+statusBox.className = 'alert alert-info'; statusBox.innerText = 'Mengambil data absensi, divisi & koordinat...';
+const res = await callApi({ action: 'getDataAdmin', tanggal: tgl, filterUserId: filterUser, filterDivisi: filterDivisi });
 if (res.status !== 'success') { statusBox.className = 'alert alert-danger'; statusBox.innerText = res.message; return; }
 lastAdminData = res;
 const userMap = {};
+const selDiv = document.getElementById('admin-divisi'), curDiv = selDiv.value;
+const kalDiv = document.getElementById('kal-divisi'), curKalDiv = kalDiv.value;
+const datalistDiv = document.getElementById('list-divisi-saran');
+selDiv.innerHTML = ''; selDiv.appendChild(el('option', { value: 'ALL', innerText: 'Semua Divisi' }));
+kalDiv.innerHTML = ''; kalDiv.appendChild(el('option', { value: 'ALL', innerText: 'Semua Divisi' }));
+datalistDiv.innerHTML = '';
+(res.divisiList || []).forEach(d => {
+selDiv.appendChild(el('option', { value: d, innerText: d }));
+kalDiv.appendChild(el('option', { value: d, innerText: d }));
+datalistDiv.appendChild(el('option', { value: d }));
+});
+selDiv.value = curDiv || 'ALL';
+kalDiv.value = curKalDiv || 'ALL';
 const selectUser = document.getElementById('admin-user'), currentSelected = selectUser.value;
 selectUser.innerHTML = ''; selectUser.appendChild(el('option', { value: 'ALL', innerText: 'Semua Karyawan' }));
 const kalSelect = document.getElementById('kal-user'), currentKalUser = kalSelect.value;
@@ -1076,12 +1110,15 @@ tbodyUser.innerHTML = '';
 if (res.users) {
 res.users.forEach(u => {
 userMap[u.userId] = u.nama;
-selectUser.appendChild(el('option', { value: u.userId, innerText: u.userId + ' - ' + u.nama }));
-kalSelect.appendChild(el('option', { value: u.userId, innerText: u.userId + ' - ' + u.nama }));
+if (filterDivisi === 'ALL' || u.divisi === filterDivisi) {
+selectUser.appendChild(el('option', { value: u.userId, innerText: u.userId + ' - ' + u.nama + ' (' + u.divisi + ')' }));
+}
+kalSelect.appendChild(el('option', { value: u.userId, innerText: u.userId + ' - ' + u.nama + ' (' + u.divisi + ')' }));
 editSelect.appendChild(el('option', { value: u.userId, innerText: u.userId + ' - ' + u.nama }));
 const tr = document.createElement('tr');
 tr.appendChild(el('td', { innerText: u.userId }));
 tr.appendChild(el('td', { innerText: u.nama }));
+tr.appendChild(el('td', {}, [el('span', { className: 'badge badge-div', innerText: u.divisi || 'Umum' })]));
 const tdMode = document.createElement('td');
 if (u.radius > 0 && u.lat !== 0) tdMode.appendChild(el('span', { className: 'badge badge-kantor', innerText: 'Kantor (' + u.radius + 'm)' }));
 else tdMode.appendChild(el('span', { className: 'badge badge-mobile', innerText: 'Wajib Visit Plan (100m)' }));
@@ -1121,6 +1158,7 @@ tdBtns
 pendingBox.classList.add('hidden');
 }
 document.getElementById('rep-tgl').innerText = res.tanggal;
+document.getElementById('rep-divisi').innerText = filterDivisi === 'ALL' ? 'Semua Divisi' : filterDivisi;
 document.getElementById('rep-karyawan').innerText = filterUser === 'ALL' ? 'Semua Karyawan' : (filterUser + ' - ' + (userMap[filterUser] || ''));
 document.getElementById('kpi-sesi').innerText = res.absensi.length + ' Sesi';
 document.getElementById('kpi-plan').innerText = (res.plans ? res.plans.length : 0) + ' Tujuan';
@@ -1131,7 +1169,7 @@ if (res.absensi.length === 0) tbody.appendChild(el('tr', {}, [el('td', { colspan
 else res.absensi.forEach(a => {
 totalMenitSemua += (a.durasiMenit || 0);
 const tr = document.createElement('tr');
-[a.userId, a.nama, 'Sesi ' + a.sesiKe, a.jamMasuk, a.jamKeluar, a.durasiText, a.status].forEach(val => tr.appendChild(el('td', { innerText: String(val) })));
+[a.divisi || 'Umum', a.nama, 'Sesi ' + a.sesiKe, a.jamMasuk, a.jamKeluar, a.durasiText, a.status].forEach(val => tr.appendChild(el('td', { innerText: String(val) })));
 tbody.appendChild(tr);
 });
 document.getElementById('rep-durasi').innerText = Math.floor(totalMenitSemua / 60) + ' Jam ' + (totalMenitSemua % 60) + ' Menit';
@@ -1242,15 +1280,17 @@ statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' sesi absensi & ' +
 }
 async function muatKalenderBulanan() {
 const bulan = document.getElementById('kal-bulan').value;
+const filterDivisi = document.getElementById('kal-divisi').value;
 const userId = document.getElementById('kal-user').value;
 const st = document.getElementById('kal-status');
 const wadah = document.getElementById('wadah-kalender');
 if (!bulan) return;
 st.className = 'alert alert-info'; st.innerText = 'Memuat kalender bulan ' + bulan + '...';
-const res = await callApi({ action: 'getKalenderBulanan', bulan, userId });
+const res = await callApi({ action: 'getKalenderBulanan', bulan, userId, filterDivisi });
 if (res.status !== 'success') { st.className = 'alert alert-danger'; st.innerText = res.message; return; }
 const stats = renderGridKalender(wadah, bulan, res.data, res.plans, userId === 'ALL', tglStr => {
 document.getElementById('admin-tgl').value = tglStr;
+document.getElementById('admin-divisi').value = filterDivisi;
 if (userId !== 'ALL') document.getElementById('admin-user').value = userId;
 gantiTabAdmin('monitor');
 muatDataAdmin();
@@ -1273,13 +1313,14 @@ link.click();
 } catch (err) {
 alert('Gagal membuat gambar PNG: ' + err.message + '. Gunakan tombol Cetak / PDF sebagai alternatif.');
 } finally {
-btn.disabled = false; btn.innerText = 'Download Gambar (PNG)';
+btn.disabled = false; btn.innerText = 'Download PNG';
 }
 }
 function pilihUserEditLokasi() {
 if (!lastAdminData || !lastAdminData.users) return;
 const user = lastAdminData.users.find(u => u.userId === document.getElementById('edit-loc-uid').value);
 if (user) {
+document.getElementById('edit-divisi').value = user.divisi || 'Umum';
 document.getElementById('edit-lat').value = user.lat || 0;
 document.getElementById('edit-lng').value = user.lng || 0;
 document.getElementById('edit-radius').value = user.radius || 0;
@@ -1299,12 +1340,14 @@ err => alert('Gagal mengambil GPS: ' + err.message),
 }
 async function simpanKaryawanBaru() {
 const userId = document.getElementById('new-uid').value, nama = document.getElementById('new-nama').value, password = document.getElementById('new-pass').value;
+const divisi = document.getElementById('new-divisi').value || 'Umum';
 const lat = document.getElementById('new-lat').value, lng = document.getElementById('new-lng').value, radius = document.getElementById('new-radius').value;
 if (!userId || !nama || !password) { alert('Lengkapi ID, Nama, dan Password!'); return; }
-const res = await callApi({ action: 'tambahUser', userId, nama, password, role: 'User', lat, lng, radius });
+const res = await callApi({ action: 'tambahUser', userId, nama, password, role: 'User', divisi, lat,
+lng, radius });
 alert(res.message);
 if (res.status === 'success') {
-document.getElementById('new-uid').value = ''; document.getElementById('new-nama').value = ''; document.getElementById('new-pass').value = '';
+document.getElementById('new-uid').value = ''; document.getElementById('new-nama').value = ''; document.getElementById('new-pass').value = ''; document.getElementById('new-divisi').value = '';
 document.getElementById('new-lat').value = 0; document.getElementById('new-lng').value = 0; document.getElementById('new-radius').value = 0;
 await muatDataAdmin();
 }
@@ -1312,7 +1355,8 @@ await muatDataAdmin();
 async function simpanUpdateLokasiUser() {
 const userId = document.getElementById('edit-loc-uid').value;
 if (!userId) return;
-const res = await callApi({ action: 'updateLokasiUser', userId, lat: document.getElementById('edit-lat').value, lng: document.getElementById('edit-lng').value, radius: document.getElementById('edit-radius').value });
+const divisi = document.getElementById('edit-divisi').value || 'Umum';
+const res = await callApi({ action: 'updateLokasiUser', userId, divisi, lat: document.getElementById('edit-lat').value, lng: document.getElementById('edit-lng').value, radius: document.getElementById('edit-radius').value });
 alert(res.message);
 if (res.status === 'success') await muatDataAdmin();
 }
@@ -1324,8 +1368,8 @@ if (res.status === 'success') await muatDataAdmin();
 }
 function exportLaporanCSV() {
 if (!lastAdminData || !lastAdminData.absensi || lastAdminData.absensi.length === 0) { alert('Tidak ada data untuk diunduh!'); return; }
-const header = ['Tanggal', 'User_ID', 'Nama', 'Sesi_Ke', 'Jam_Masuk', 'Lat_Masuk', 'Lng_Masuk', 'Jam_Keluar', 'Lat_Keluar', 'Lng_Keluar', 'Durasi', 'Status'];
-const rows = lastAdminData.absensi.map(a => [lastAdminData.tanggal, a.userId, '"' + a.nama + '"', a.sesiKe, a.jamMasuk, a.latMasuk, a.lngMasuk, a.jamKeluar, a.latKeluar, a.lngKeluar, '"' + a.durasiText + '"', a.status].join(','));
+const header = ['Tanggal', 'Divisi', 'User_ID', 'Nama', 'Sesi_Ke', 'Jam_Masuk', 'Lat_Masuk', 'Lng_Masuk', 'Jam_Keluar', 'Lat_Keluar', 'Lng_Keluar', 'Durasi', 'Status'];
+const rows = lastAdminData.absensi.map(a => [lastAdminData.tanggal, '"' + (a.divisi || 'Umum') + '"', a.userId, '"' + a.nama + '"', a.sesiKe, a.jamMasuk, a.latMasuk, a.lngMasuk, a.jamKeluar, a.latKeluar, a.lngKeluar, '"' + a.durasiText + '"', a.status].join(','));
 const link = document.createElement('a');
 link.setAttribute('href', encodeURI('data:text/csv;charset=utf-8,' + [header.join(',')].concat(rows).join('\n')));
 link.setAttribute('download', 'Laporan_Absensi_' + lastAdminData.tanggal + '.csv');
