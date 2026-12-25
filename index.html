@@ -97,9 +97,20 @@
 </div>
 
 <script>
-  const API_URL = 'URL_WEB_APP_DARI_APPS_SCRIPT_ANDA';
-  const MODEL_URL = 'https://' + 'cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
+  const API_URL = [
+    'https:/',
+    '/script.',
+    'google.com',
+    '/macros/s/',
+    'AKfycbySo0PGDu9hkbP95Qz-ajhje_X2sgFkXe7LPfsRGOOJzOecuAmqtf_LGIkp7MXbns7v',
+    '/exec'
+  ].join('');
 
+  const MODEL_URL = [
+    'https:/',
+    '/cdn.jsdelivr.',
+    'net/npm/@vladmandic/face-api@1.7.13/model'
+  ].join('');
 
   let currentUser = null;
   let modelsLoaded = false;
@@ -113,10 +124,16 @@
   async function callApi(payload) {
     const response = await fetch(API_URL, {
       method: 'POST',
+      redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
-    return await response.json();
+    const text = await response.text();
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      throw new Error('Server mengirim HTML, bukan JSON. Cek versi deployment Code.gs.');
+    }
   }
 
   async function loadFaceModels(statusElementId) {
@@ -232,18 +249,16 @@
     document.getElementById('view-absensi').classList.remove('hidden');
     document.getElementById('abs-nama').innerText = currentUser.nama;
     isBlinkDetected = false;
-    isFaceMatched = false;
-
-    ambilLokasiGPS();
-    await muatStatusSesi();
-    await startCamera('video-abs');
-    const ok = await loadFaceModels('liveness-status');
-    if (ok) {
-      mulaiDeteksiWajahDanKedipan();
-    }
-  }
-
-  function ambilLokasiGPS() {
+isFaceMatched = false;
+ambilLokasiGPS();
+await muatStatusSesi();
+await startCamera('video-abs');
+const ok = await loadFaceModels('liveness-status');
+if (ok) {
+mulaiDeteksiWajahDanKedipan();
+}
+}
+function ambilLokasiGPS() {
 const gpsBox = document.getElementById('gps-status');
 if (!navigator.geolocation) {
 gpsBox.className = 'alert alert-danger';
@@ -279,15 +294,14 @@ btn.innerText = 'CHECK-IN (Sesi ke-' + res.sesiBerikutnya + ')';
 btn.className = 'btn btn-warning';
 btn.innerText = 'CHECK-OUT (Sesi ke-' + res.sesiBerikutnya + ')';
 }
-    const tbody = document.getElementById('tabel-riwayat');
-    if (res.riwayat.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="3">Belum ada absensi hari ini</td></tr>';
-    } else {
-      tbody.innerHTML = res.riwayat.map(r => 
-        '<tr><td>Sesi ' + r.sesiKe + '</td><td>' + r.jamMasuk + '</td><td>' + r.jamKeluar + '</td></tr>'
-      ).join('');
-    }
-
+const tbody = document.getElementById('tabel-riwayat');
+if (res.riwayat.length === 0) {
+tbody.innerHTML = 'Belum ada absensi hari ini';
+} else {
+tbody.innerHTML = res.riwayat.map(r =>
+'Sesi ' + r.sesiKe + '' + r.jamMasuk + '' + r.jamKeluar + ''
+).join('');
+}
 }
 }
 function hitungEAR(eye) {
