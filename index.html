@@ -494,9 +494,9 @@ tbody.appendChild(tr);
 }
 function hitungEAR(eye) {
 const dist = (p1, p2) => Math.hypot(p1.x - p2.x, p1.y - p2.y);
-const v1 = dist(eye[1], eye[5]);
-const v2 = dist(eye[2], eye[4]);
-const h = dist(eye[0], eye[3]);
+const v1 = dist(eye.at(1), eye.at(5));
+const v2 = dist(eye.at(2), eye.at(4));
+const h = dist(eye.at(0), eye.at(3));
 return (v1 + v2) / (2.0 * h);
 }
 function mulaiDeteksiWajahDanKedipan() {
@@ -620,7 +620,7 @@ setTimeout(() => leafletMap.invalidateSize(), 200);
 }
 async function bukaHalamanAdmin() {
 document.getElementById('view-admin').classList.remove('hidden');
-const today = new Date().toISOString().split('T')[0];
+const today = new Date().toISOString().split('T').at(0);
 document.getElementById('admin-tgl').value = today;
 await muatEnginePeta();
 if (!leafletMap && typeof L !== 'undefined') {
