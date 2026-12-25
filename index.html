@@ -284,7 +284,7 @@ function bangunUIAdmin() {
       el('strong', { style: 'font-size:13px;', innerText: 'B. Jadwal Rencana Kunjungan Karyawan (Visit Plan - Radius 100m):' }),
       el('table', {}, [
         el('thead', {}, [el('tr', {}, ['ID', 'Nama', 'No', 'Tujuan', 'Koordinat', 'Radius', 'Status'].map(h => el('th', { innerText: h })))]),
-el('tbody', { id: 'tabel-admin-plans' }, [el('tr', {}, [el('td', { colspan: '7', innerText: 'Memuat...' })])])
+        el('tbody', { id: 'tabel-admin-plans' }, [el('tr', {}, [el('td', { colspan: '7', innerText: 'Memuat...' })])])
 ])
 ]);
 const tblRute = el('div', { className: 'table-wrap', style: 'margin-top:16px;' }, [
@@ -1028,7 +1028,7 @@ bounds.push(ptPlan);
 if (!planLinePerUser[p.userId]) planLinePerUser[p.userId] = new Array();
 planLinePerUser[p.userId].push(ptPlan);
 L.circle(ptPlan, { color: '#fd7e14', weight: 2, fillColor: '#fd7e14', fillOpacity: 0.16, radius: 100 })
-.bindTooltip('Plan #' + p.urutan + ': ' + p.namaTujuan, { className: 'badge-map-plan', direction: 'top' })
+.bindTooltip('Plan #' + p.urutan + ': ' + p.namaTujuan, { permanent: true, className: 'badge-map-plan', direction: 'right', offset: new Array(10, 0) })
 .bindPopup('Jadwal Visit #' + p.urutan + ': ' + p.namaTujuan + ' (' + p.status + ')')
 .addTo(mapLayerGroup);
 });
@@ -1038,14 +1038,19 @@ const pCoords = planLinePerUser[uid];
 if (pCoords.length > 1) L.polyline(pCoords, { color: '#fd7e14', weight: 3, dashArray: '8, 8' }).addTo(mapLayerGroup);
 });
 const rutePerUser = {};
+const titikGabung = new Array();
 res.tracking.forEach((t, idx) => {
 if (t.lat && t.lng) {
 if (!rutePerUser[t.userId]) rutePerUser[t.userId] = new Array();
 rutePerUser[t.userId].push([t.lat, t.lng]);
 bounds.push([t.lat, t.lng]);
-const pinNode = el('div', { className: 'pin-nomor', innerText: String(idx + 1) });
-const numIcon = L.divIcon({ className: '', html: pinNode.outerHTML, iconSize: new Array(22, 22), iconAnchor: new Array(11, 11) });
-L.marker([t.lat, t.lng], { icon: numIcon }).bindPopup('Titik #' + (idx + 1) + ' (' + t.waktu + ') - ' + (userMap[t.userId] || t.userId)).addTo(mapLayerGroup);
+const sama = titikGabung.find(g => g.userId === t.userId && hitungJarakMeter(g.lat, g.lng, t.lat, t.lng) <= 30);
+if (sama) {
+sama.endNo = idx + 1;
+sama.endTime = t.waktu;
+} else {
+titikGabung.push({ userId: t.userId, lat: t.lat, lng: t.lng, startNo: idx + 1, endNo: idx + 1, startTime: t.waktu, endTime: t.waktu });
+}
 }
 });
 Object.keys(rutePerUser).forEach(uid => {
@@ -1055,23 +1060,33 @@ L.polyline(coords, { color: '#ffffff', weight: 7, opacity: 0.9 }).addTo(mapLayer
 L.polyline(coords, { color: '#1a73e8', weight: 4, opacity: 0.95 }).addTo(mapLayerGroup);
 }
 });
+titikGabung.forEach(g => {
+const labelNo = g.startNo === g.endNo ? String(g.startNo) : (g.startNo + '-' + g.endNo);
+const lebarPin = labelNo.length > 2 ? 32 : 22;
+const pinNode = el('div', { className: 'pin-nomor', style: 'width:' + lebarPin + 'px;border-radius:11px;', innerText: labelNo });
+const numIcon = L.divIcon({ className: '', html: pinNode.outerHTML, iconSize: new Array(lebarPin, 22), iconAnchor: new Array(lebarPin / 2, 11) });
+const infoWaktu = g.startTime === g.endTime ? g.startTime : (g.startTime + ' s/d ' + g.endTime);
+L.marker([g.lat, g.lng], { icon: numIcon })
+.bindPopup('Titik #' + labelNo + ' (' + infoWaktu + ') - ' + (userMap[g.userId] || g.userId))
+.addTo(mapLayerGroup);
+});
 res.absensi.forEach(a => {
 if (a.latMasuk && a.lngMasuk) {
 const ptIn = [Number(a.latMasuk), Number(a.lngMasuk)];
 bounds.push(ptIn);
 L.circleMarker(ptIn, { color: '#ffffff', weight: 2, fillColor: '#198754', radius: 8, fillOpacity: 1 })
-.bindTooltip('IN ' + a.jamMasuk.slice(0, 5) + ' • ' + a.nama, { className: 'badge-map-in', direction: 'top' })
+.bindTooltip('IN ' + a.jamMasuk.slice(0, 5) + ' • ' + a.nama, { permanent: true, className: 'badge-map-in', direction: 'top', offset: new Array(0, -8) })
 .bindPopup(a.nama + ' - Check-In Sesi ' + a.sesiKe + ' (' + a.jamMasuk + ')').addTo(mapLayerGroup);
 }
 if (a.latKeluar && a.lngKeluar) {
 const ptOut = [Number(a.latKeluar), Number(a.lngKeluar)];
 bounds.push(ptOut);
 L.circleMarker(ptOut, { color: '#ffffff', weight: 2, fillColor: '#dc3545', radius: 8, fillOpacity: 1 })
-.bindTooltip('OUT ' + a.jamKeluar.slice(0, 5) + ' • ' + a.nama, { className: 'badge-map-out', direction: 'bottom' })
+.bindTooltip('OUT ' + a.jamKeluar.slice(0, 5) + ' • ' + a.nama, { permanent: true, className: 'badge-map-out', direction: 'bottom', offset: new Array(0, 8) })
 .bindPopup(a.nama + ' - Check-Out Sesi ' + a.sesiKe + ' (' + a.jamKeluar + ')').addTo(mapLayerGroup);
 }
 });
-if (bounds.length > 0) leafletMap.fitBounds(bounds, { padding: new Array(45, 45) });
+if (bounds.length > 0) leafletMap.fitBounds(bounds, { padding: new Array(60, 60) });
 }
 statusBox.className = 'alert alert-success';
 statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' sesi absensi & ' + (res.plans ? res.plans.length : 0) + ' jadwal visit plan pada ' + res.tanggal + '.';
@@ -1176,6 +1191,7 @@ document.getElementById('view-admin').classList.add('hidden');
 document.getElementById('view-login').classList.remove('hidden');
 document.getElementById('login-pass').value = '';
 }
+
 </script>
 </body>
 </html>
