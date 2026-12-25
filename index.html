@@ -43,8 +43,8 @@
     th { background: #f8f9fa; }
     .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
     .filter-item { flex: 1; min-width: 140px; }
-    #map-admin { width: 100%; height: 380px; border-radius: 10px; border: 1px solid #ccc; margin-top: 10px; z-index: 1; }
-    #map-plan-picker { width: 100%; height: 220px; border-radius: 8px; border: 1px solid #ccc; margin-top: 8px; z-index: 1; }
+    #map-admin { width: 100%; height: 420px; border-radius: 12px; border: 1px solid #ccc; margin-top: 10px; z-index: 1; }
+    #map-plan-picker { width: 100%; height: 230px; border-radius: 8px; border: 1px solid #ccc; margin-top: 8px; z-index: 1; }
     .tabs { display: flex; gap: 8px; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
     .tab-btn { padding: 8px 14px; border: none; border-radius: 8px; background: #e9ecef; font-weight: bold; cursor: pointer; font-size: 12px; }
     .tab-btn.active { background: #0d6efd; color: #fff; }
@@ -54,9 +54,12 @@
     .row-2 > div { flex: 1; }
     #area-cetak-laporan { background: #fff; padding: 14px; border-radius: 10px; border: 1px solid #e2e8f0; }
     .report-header { border-bottom: 2px solid #0d6efd; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-    .pin-nomor { background: #0d6efd; color: #fff; border: 2px solid #fff; border-radius: 50%; width: 22px; height: 22px; line-height: 18px; text-align: center; font-size: 11px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
-    .leaflet-tooltip { font-size: 11px; font-weight: bold; padding: 2px 6px; }
-    .cal-box { margin-top: 16px; padding-top: 12px; border-top: 2px solid #e9ecef; }
+    .pin-nomor { background: #1a73e8; color: #fff; border: 2px solid #fff; border-radius: 50%; width: 22px; height: 22px; line-height: 18px; text-align: center; font-size: 11px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+    .badge-map-in { background: #198754 !important; color: #fff !important; border: none !important; border-radius: 12px !important; padding: 3px 8px !important; font-size: 10px !important; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .badge-map-out { background: #dc3545 !important; color: #fff !important; border: none !important; border-radius: 12px !important; padding: 3px 8px !important; font-size: 10px !important; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .badge-map-plan { background: #fd7e14 !important; color: #fff !important; border: none !important; border-radius: 12px !important; padding: 3px 8px !important; font-size: 10px !important; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .map-legend { background: rgba(255,255,255,0.94); padding: 8px 11px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); font-size: 11px; line-height: 1.6; }
+    .dot-leg { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
     .cal-head { text-align: center; font-weight: bold; font-size: 11px; padding: 5px; background: #e9ecef; border-radius: 5px; }
     .cal-cell { min-height: 76px; border: 1px solid #dee2e6; border-radius: 7px; padding: 4px; background: #fff; font-size: 10px; transition: 0.15s; }
@@ -119,7 +122,15 @@
     <div class="video-container"><video id="video-abs" autoplay muted playsinline></video></div>
     <button id="btn-submit-absen" class="btn btn-success" disabled onclick="kirimAbsensi()">Verifikasi Selesai - Klik untuk Absen</button>
     <div class="table-wrap">
-      <strong style="font-size: 13px;">Riwayat Sesi Hari Ini:</strong>
+Riwayat Sesi Hari Ini:
+
+Sesi	Masuk	Keluar
+Memuat...
+
+Logout
+Panel Administrator Absensi
+Logout
+            <strong style="font-size: 13px;">Riwayat Sesi Hari Ini:</strong>
       <table><thead><tr><th>Sesi</th><th>Masuk</th><th>Keluar</th></tr></thead><tbody id="tabel-riwayat"><tr><td colspan="3">Memuat...</td></tr></tbody></table>
     </div>
   </div>
@@ -273,29 +284,26 @@ function bangunUIAdmin() {
       el('strong', { style: 'font-size:13px;', innerText: 'B. Jadwal Rencana Kunjungan Karyawan (Visit Plan - Radius 100m):' }),
       el('table', {}, [
         el('thead', {}, [el('tr', {}, ['ID', 'Nama', 'No', 'Tujuan', 'Koordinat', 'Radius', 'Status'].map(h => el('th', { innerText: h })))]),
-        el('tbody', { id: 'tabel-admin-plans' }, [el('tr', {}, [el('td', { colspan: '7', innerText: 'Memuat...' })])])
-      ])
-    ]);
-
-    const tblRute = el('div', { className: 'table-wrap', style: 'margin-top:16px;' }, [
-      el('strong', { style: 'font-size:13px;', innerText: 'C. Timeline Riwayat Perpindahan Lokasi (Tracking):' }),
-      el('table', {}, [
-        el('thead', {}, [el('tr', {}, ['Urutan', 'Waktu', 'ID / Nama', 'Koordinat GPS', 'Jarak Tempuh', 'Peta'].map(h => el('th', { innerText: h })))]),
-        el('tbody', { id: 'tabel-timeline-rute' }, [el('tr', {}, [el('td', { colspan: '6', innerText: 'Memuat...' })])])
-      ])
-    ]);
-
-    const area = el('div', { id: 'area-cetak-laporan' }, [
-      repHeader,
-      el('strong', { style: 'font-size:13px;', innerText: 'Peta Lokasi Absen (IN/OUT), Lingkaran Visit Plan (100m) & Rute:' }),
-      el('div', { id: 'map-admin' }),
-      tblAbs,
-      tblPlanAdmin,
-      tblRute
-    ]);
-    mon.appendChild(area);
-  }
-
+el('tbody', { id: 'tabel-admin-plans' }, [el('tr', {}, [el('td', { colspan: '7', innerText: 'Memuat...' })])])
+])
+]);
+const tblRute = el('div', { className: 'table-wrap', style: 'margin-top:16px;' }, [
+el('strong', { style: 'font-size:13px;', innerText: 'C. Timeline Riwayat Perpindahan Lokasi (Tracking):' }),
+el('table', {}, [
+el('thead', {}, [el('tr', {}, ['Urutan', 'Waktu', 'ID / Nama', 'Koordinat GPS', 'Jarak Tempuh', 'Peta'].map(h => el('th', { innerText: h })))]),
+el('tbody', { id: 'tabel-timeline-rute' }, [el('tr', {}, [el('td', { colspan: '6', innerText: 'Memuat...' })])])
+])
+]);
+const area = el('div', { id: 'area-cetak-laporan' }, [
+repHeader,
+el('strong', { style: 'font-size:13px;', innerText: 'Peta Lokasi Absen (IN/OUT), Lingkaran Visit Plan (100m) & Rute:' }),
+el('div', { id: 'map-admin' }),
+tblAbs,
+tblPlanAdmin,
+tblRute
+]);
+mon.appendChild(area);
+}
 const kal = document.getElementById('admin-tab-kalender');
 if (kal && kal.children.length === 0) {
 const kBar = el('div', { className: 'filter-bar' }, [
@@ -709,8 +717,7 @@ document.getElementById('btn-submit-absen').disabled = !(isFaceMatched && isBlin
 async function kirimAbsensi() {
 const btn = document.getElementById('btn-submit-absen');
 const video = document.getElementById('video-abs');
-btn.disabled = true;
-btn.innerText = 'Memverifikasi Ulang Wajah...';
+btn.disabled = true; btn.innerText = 'Memverifikasi Ulang Wajah...';
 const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
 const cekUlang = await faceapi.detectSingleFace(video, detectorOpts).withFaceLandmarks().withFaceDescriptor();
 if (!cekUlang) {
@@ -783,10 +790,10 @@ const startLat = currentCoords.lat || -6.200000;
 const startLng = currentCoords.lng || 106.816666;
 if (!planPickerMap && typeof L !== 'undefined') {
 planPickerMap = L.map('map-plan-picker').setView([startLat, startLng], 15);
-const tileUrl = ['https:/', '/tile.openstreetmap.', 'org/{z}/{x}/{y}.png'].join('');
-L.tileLayer(tileUrl, { attribution: '© OpenStreetMap' }).addTo(planPickerMap);
+const tileUrl = ['https:/', '/mt1.google.', 'com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}'].join('');
+L.tileLayer(tileUrl, { maxZoom: 20, attribution: '© Google Maps' }).addTo(planPickerMap);
 planPickerMarker = L.marker([startLat, startLng], { draggable: true }).addTo(planPickerMap);
-planPickerCircle = L.circle([startLat, startLng], { color: '#0d6efd', fillOpacity: 0.15, radius: 100 }).addTo(planPickerMap);
+planPickerCircle = L.circle([startLat, startLng], { color: '#1a73e8', fillOpacity: 0.15, radius: 100 }).addTo(planPickerMap);
 planPickerMarker.on('dragend', () => {
 const pos = planPickerMarker.getLatLng();
 setKoordinatPlan(pos.lat, pos.lng, '');
@@ -900,8 +907,24 @@ document.getElementById('kal-bulan').value = today.slice(0, 7);
 await muatEnginePeta();
 if (!leafletMap && typeof L !== 'undefined') {
 leafletMap = L.map('map-admin', { preferCanvas: true }).setView([-6.200000, 106.816666], 12);
-const tileUrl = ['https:/', '/tile.openstreetmap.', 'org/{z}/{x}/{y}.png'].join('');
-L.tileLayer(tileUrl, { attribution: '© OpenStreetMap', crossOrigin: true }).addTo(leafletMap);
+const gmapsJalan = L.tileLayer(['https:/', '/mt1.google.', 'com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}'].join(''), {
+maxZoom: 20, attribution: '© Google Maps', crossOrigin: true
+});
+const gmapsSatelit = L.tileLayer(['https:/', '/mt1.google.', 'com/vt/lyrs=y&hl=id&x={x}&y={y}&z={z}'].join(''), {
+maxZoom: 20, attribution: '© Google Maps', crossOrigin: true
+});
+gmapsJalan.addTo(leafletMap);
+L.control.layers({ 'Google Maps (Jalan)': gmapsJalan, 'Google Maps (Satelit)': gmapsSatelit }).addTo(leafletMap);
+const legend = L.control({ position: 'bottomleft' });
+legend.onAdd = function () {
+const div = L.DomUtil.create('div', 'map-legend');
+div.appendChild(el('div', {}, [el('span', { className: 'dot-leg', style: 'background:#198754;' }), document.createTextNode('Check-In (Masuk)')]));
+div.appendChild(el('div', {}, [el('span', { className: 'dot-leg', style: 'background:#dc3545;' }), document.createTextNode('Check-Out (Keluar)')]));
+div.appendChild(el('div', {}, [el('span', { className: 'dot-leg', style: 'background:#fd7e14;' }), document.createTextNode('Target Visit (100m)')]));
+div.appendChild(el('div', {}, [el('span', { className: 'dot-leg', style: 'background:#1a73e8;' }), document.createTextNode('Jalur & Titik Rute')]));
+return div;
+};
+legend.addTo(leafletMap);
 mapLayerGroup = L.layerGroup().addTo(leafletMap);
 }
 await muatDataAdmin();
@@ -1004,31 +1027,15 @@ const ptPlan = [p.lat, p.lng];
 bounds.push(ptPlan);
 if (!planLinePerUser[p.userId]) planLinePerUser[p.userId] = new Array();
 planLinePerUser[p.userId].push(ptPlan);
-L.circle(ptPlan, { color: '#fd7e14', fillColor: '#fd7e14', fillOpacity: 0.14, radius: 100 })
-.bindTooltip('Plan #' + p.urutan + ': ' + p.namaTujuan, { permanent: true, direction: 'right' })
+L.circle(ptPlan, { color: '#fd7e14', weight: 2, fillColor: '#fd7e14', fillOpacity: 0.16, radius: 100 })
+.bindTooltip('Plan #' + p.urutan + ': ' + p.namaTujuan, { className: 'badge-map-plan', direction: 'top' })
 .bindPopup('Jadwal Visit #' + p.urutan + ': ' + p.namaTujuan + ' (' + p.status + ')')
 .addTo(mapLayerGroup);
 });
 }
 Object.keys(planLinePerUser).forEach(uid => {
 const pCoords = planLinePerUser[uid];
-if (pCoords.length > 1) L.polyline(pCoords, { color: '#fd7e14', weight: 3, dashArray: '6, 8' }).addTo(mapLayerGroup);
-});
-res.absensi.forEach(a => {
-if (a.latMasuk && a.lngMasuk) {
-const ptIn = [Number(a.latMasuk), Number(a.lngMasuk)];
-bounds.push(ptIn);
-L.circleMarker(ptIn, { color: 'green', radius: 9, fillOpacity: 0.85 })
-.bindTooltip('IN ' + a.jamMasuk.slice(0, 5) + ' (' + a.nama + ')', { permanent: true, direction: 'top' })
-.bindPopup(a.nama + ' - Check-In Sesi ' + a.sesiKe + ' (' + a.jamMasuk + ')').addTo(mapLayerGroup);
-}
-if (a.latKeluar && a.lngKeluar) {
-const ptOut = [Number(a.latKeluar), Number(a.lngKeluar)];
-bounds.push(ptOut);
-L.circleMarker(ptOut, { color: 'red', radius: 9, fillOpacity: 0.85 })
-.bindTooltip('OUT ' + a.jamKeluar.slice(0, 5) + ' (' + a.nama + ')', { permanent: true, direction: 'bottom' })
-.bindPopup(a.nama + ' - Check-Out Sesi ' + a.sesiKe + ' (' + a.jamKeluar + ')').addTo(mapLayerGroup);
-}
+if (pCoords.length > 1) L.polyline(pCoords, { color: '#fd7e14', weight: 3, dashArray: '8, 8' }).addTo(mapLayerGroup);
 });
 const rutePerUser = {};
 res.tracking.forEach((t, idx) => {
@@ -1043,7 +1050,26 @@ L.marker([t.lat, t.lng], { icon: numIcon }).bindPopup('Titik #' + (idx + 1) + ' 
 });
 Object.keys(rutePerUser).forEach(uid => {
 const coords = rutePerUser[uid];
-if (coords.length > 1) L.polyline(coords, { color: '#0d6efd', weight: 4 }).addTo(mapLayerGroup);
+if (coords.length > 1) {
+L.polyline(coords, { color: '#ffffff', weight: 7, opacity: 0.9 }).addTo(mapLayerGroup);
+L.polyline(coords, { color: '#1a73e8', weight: 4, opacity: 0.95 }).addTo(mapLayerGroup);
+}
+});
+res.absensi.forEach(a => {
+if (a.latMasuk && a.lngMasuk) {
+const ptIn = [Number(a.latMasuk), Number(a.lngMasuk)];
+bounds.push(ptIn);
+L.circleMarker(ptIn, { color: '#ffffff', weight: 2, fillColor: '#198754', radius: 8, fillOpacity: 1 })
+.bindTooltip('IN ' + a.jamMasuk.slice(0, 5) + ' • ' + a.nama, { className: 'badge-map-in', direction: 'top' })
+.bindPopup(a.nama + ' - Check-In Sesi ' + a.sesiKe + ' (' + a.jamMasuk + ')').addTo(mapLayerGroup);
+}
+if (a.latKeluar && a.lngKeluar) {
+const ptOut = [Number(a.latKeluar), Number(a.lngKeluar)];
+bounds.push(ptOut);
+L.circleMarker(ptOut, { color: '#ffffff', weight: 2, fillColor: '#dc3545', radius: 8, fillOpacity: 1 })
+.bindTooltip('OUT ' + a.jamKeluar.slice(0, 5) + ' • ' + a.nama, { className: 'badge-map-out', direction: 'bottom' })
+.bindPopup(a.nama + ' - Check-Out Sesi ' + a.sesiKe + ' (' + a.jamKeluar + ')').addTo(mapLayerGroup);
+}
 });
 if (bounds.length > 0) leafletMap.fitBounds(bounds, { padding: new Array(45, 45) });
 }
