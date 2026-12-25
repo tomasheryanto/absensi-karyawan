@@ -42,6 +42,7 @@
     .badge-mobile { background: #cff4fc; color: #055160; }
     .badge-kantor { background: #d1e7dd; color: #0f5132; }
     .badge-pending { background: #fff3cd; color: #664d03; }
+    .badge-cancel { background: #f8d7da; color: #842029; }
     .table-wrap { overflow-x: auto; margin-top: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border: 1px solid #dee2e6; padding: 6px 5px; text-align: center; }
@@ -86,10 +87,74 @@
     .search-results { border: 1px solid #0d6efd; border-radius: 6px; max-height: 130px; overflow-y: auto; background: #fff; margin-top: 4px; }
     .search-item { padding: 6px 10px; font-size: 12px; border-bottom: 1px solid #eee; cursor: pointer; }
     .search-item:hover { background: #e7f1ff; }
+    .bell-wrap { position: relative; display: inline-block; }
+    .bell-btn { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 11px; cursor: pointer; font-size: 16px; position: relative; display: flex; align-items: center; gap: 4px; }
+    .bell-btn:hover { background: #e2e8f0; }
+    .bell-badge { position: absolute; top: -6px; right: -6px; background: #dc3545; color: #fff; font-size: 10px; font-weight: bold; border-radius: 999px; padding: 2px 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.25); animation: pulseBell 1.2s infinite; }
+    .bell-dropdown { position: absolute; right: 0; top: 42px; width: 340px; max-width: 90vw; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.2); z-index: 9990; padding: 12px; }
+    .bell-item { border: 1px solid #fde68a; background: #fffbeb; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+    @keyframes pulseBell { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
     .modal-card { background: #fff; width: 100%; max-width: 390px; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.22); animation: popIn 0.15s ease-out; }
     .modal-title { font-size: 16px; font-weight: bold; color: #0f172a; margin-bottom: 8px; }
-    .modal-body { font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 14px; }
+.modal-body { font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 14px; }
+@keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media print {
+body { background: #fff; padding: 0; }
+.no-print { display: none !important; }
+.card-box { box-shadow: none; margin: 0; max-width: 100%; padding: 0; }
+#area-cetak-laporan { border: none; padding: 0; }
+}
+
+
+Sistem Absensi & Visit Plan
+Masuk menggunakan ID dan Password
+User ID
+Password
+Masuk
+
+Registrasi Wajah
+Logout
+
+Halo , daftarkan wajah Anda terlebih dahulu.
+Memuat AI Pengenalan Wajah...
+
+Ambil & Simpan Data Wajah
+Halo,  Umum
+Tanggal: - | Sesi ke-1
+
+Logout
+Absensi & Kamera
+Rencana Kunjungan (Plan)
+Pilih Tujuan Kunjungan Hari Ini:
+Memeriksa rencana kunjungan hari ini...
+Mengambil titik koordinat GPS...
+Menyiapkan kamera & AI...
+
+Verifikasi Selesai - Klik untuk Absen
+Riwayat Sesi Hari Ini:
+
+Sesi	Masuk	Keluar
+Memuat...
+
+Panel Administrator Absensi
+
+
+
+🔔 0
+
+
+
+Notifikasi Pengajuan
+Tutup
+
+
+Tidak ada pengajuan baru
+
+
+
+Logout
+        .modal-body { font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 14px; }
     @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     @media print {
       body { background: #fff; padding: 0; }
@@ -109,6 +174,7 @@
   <button id="btn-login" class="btn btn-primary" onclick="prosesLogin()">Masuk</button>
   <div id="login-msg" class="msg-error"></div>
 </div>
+
 <div class="card-box card-login hidden" id="view-register-face">
   <div class="top-bar">
     <h5 style="margin:0;text-align:left;">Registrasi Wajah</h5>
@@ -169,7 +235,23 @@
 <div class="card-box card-admin hidden" id="view-admin">
   <div class="top-bar no-print" style="margin-bottom:14px;">
     <h5 style="margin: 0; text-align: left;">Panel Administrator Absensi</h5>
-    <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="bell-wrap">
+        <button class="bell-btn" onclick="toggleDropdownLonceng()" title="Pusat Notifikasi Pengajuan">
+          🔔 <span id="admin-bell-badge" class="bell-badge hidden">0</span>
+        </button>
+        <div id="admin-bell-dropdown" class="bell-dropdown hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px;">
+            <strong style="font-size:13px;color:#0f172a;">Notifikasi Pengajuan</strong>
+            <button class="btn btn-outline btn-xs" onclick="toggleDropdownLonceng()">Tutup</button>
+          </div>
+          <div id="admin-bell-list" style="max-height:260px;overflow-y:auto;">
+            <div style="font-size:12px;color:#64748b;text-align:center;padding:10px;">Tidak ada pengajuan baru</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+    </div>
   </div>
   <div class="tabs no-print" id="admin-tabs-bar"></div>
   <div id="admin-tab-monitor"></div>
@@ -186,7 +268,7 @@ const CDN_CANVAS = ['https:/', '/cdn.jsdelivr.', 'net/npm/html2canvas@1.4.1/dist
 let currentUser = null, modelsLoaded = false, videoStream = null, scanInterval = null, trackingInterval = null, autoRefreshInterval = null;
 let statusAbsen = null, currentCoords = { lat: null, lng: null }, isLocationValid = false, isBlinkDetected = false, isFaceMatched = false;
 let leafletMap = null, mapLayerGroup = null, planPickerMap = null, planPickerMarker = null, planPickerCircle = null;
-let savedPlacesList = [], lastAdminData = null, isRefreshingAuto = false;
+let savedPlacesList = [], lastAdminData = null, isRefreshingAuto = false, prevPendingCount = 0;
 
 function el(tag, props, children) {
   const node = document.createElement(tag);
@@ -205,6 +287,26 @@ function el(tag, props, children) {
 
 function buatInputGroup(labelText, inputProps) {
   return el('div', { className: 'form-group' }, [el('label', { innerText: labelText }), el('input', inputProps)]);
+}
+
+function toggleDropdownLonceng() {
+  const dd = document.getElementById('admin-bell-dropdown');
+  if (dd) dd.classList.toggle('hidden');
+}
+
+function bunyikanNotifAdmin() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.25);
+  } catch (e) {}
 }
 
 function tampilModal(opsi) {
@@ -253,42 +355,41 @@ function bangunUIUserTabs() {
       buatInputGroup('Tanggal Kunjungan (Otomatis Memfilter Daftar di Sebelah)', { type: 'date', id: 'plan-tgl', onchange: () => muatDaftarPlanUserByTanggal(false) }),
       el('div', { className: 'form-group' }, [
         el('label', { innerText: 'Pilih dari Lokasi Tersimpan (Rute Sebelumnya)' }),
-        el('select', { id: 'select-saved-place', onchange: pilihSavedPlace }, [el('option', { value: '', innerText: '-- Pilih lokasi tersimpan atau cari baru di bawah --' })])
-      ]),
-      el('div', { className: 'form-group' }, [
-        el('label', { innerText: 'Atau Cari Lokasi / Gedung / Alamat Baru' }),
-        el('div', { className: 'row-2' }, [
-          el('input', { type: 'text', id: 'plan-cari-q', placeholder: 'Ketik nama tempat, misal: Mall Taman Palem' }),
-          el('button', { className: 'btn btn-primary btn-sm', innerText: 'Cari', onclick: cariLokasiPlan })
-        ]),
-        el('div', { id: 'plan-search-res', className: 'search-results hidden' })
-      ]),
-      buatInputGroup('Nama Tempat Tujuan', { type: 'text', id: 'plan-nama-tujuan', placeholder: 'Otomatis terisi saat cari atau isi nama perusahaan' }),
-      el('div', { className: 'row-2' }, [
-        buatInputGroup('Bertemu Dengan (PIC)', { type: 'text', id: 'plan-bertemu', placeholder: 'Contoh: Bpk. Andi / Ibu Sari' }),
-        buatInputGroup('Keperluan Kunjungan', { type: 'text', id: 'plan-keperluan', placeholder: 'Contoh: Presentasi / Tagihan' })
-      ]),
-      el('div', { className: 'row-2' }, [
-        buatInputGroup('Latitude (Otomatis)', { type: 'text', id: 'plan-lat', value: '0', readonly: 'readonly' }),
-        buatInputGroup('Longitude (Otomatis)', { type: 'text', id: 'plan-lng', value: '0', readonly: 'readonly' })
-      ]),
-      buatInputGroup('Radius Toleransi Check-In (Dikunci Sistem)', { type: 'text', id: 'plan-radius', value: '100 Meter (Tetap)', readonly: 'readonly' }),
-      el('div', { style: 'font-size:11px;color:#555;margin-bottom:4px;', innerText: 'Geser pin atau klik peta di bawah untuk menyesuaikan titik tepat lokasi:' }),
-      el('div', { id: 'map-plan-picker' }),
-      el('div', { className: 'row-2', style: 'margin-top:8px;' }, [
-        el('button', { className: 'btn btn-outline btn-sm', innerText: 'Pakai GPS Saya Saat Ini', onclick: isiGpsKePlan }),
-        el('button', { className: 'btn btn-success btn-sm', innerText: '+ Simpan ke Rencana', onclick: simpanVisitPlanBaru })
-      ])
-    ]);
-
-    const tblPlan = el('div', { className: 'panel-box', style: 'background:#fff;' }, [
-      el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px;' }, [
-        el('strong', { id: 'judul-daftar-plan-user', style: 'font-size:13px;', innerText: 'Daftar Rencana Kunjungan:' }),
-        el('span', { className: 'badge badge-kantor', style: 'font-size:10px;', innerText: 'Auto-Sync 10d' })
-      ]),
-      el('div', { className: 'table-wrap' }, [
-        el('table', {}, [
-          el('thead', {}, [el('tr', {}, ['No', 'Tujuan & PIC', 'Keperluan', 'Status', 'Aksi'].map(h => el('th', { innerText: h })))]),
+el('select', { id: 'select-saved-place', onchange: pilihSavedPlace }, [el('option', { value: '', innerText: '-- Pilih lokasi tersimpan atau cari baru di bawah --' })])
+]),
+el('div', { className: 'form-group' }, [
+el('label', { innerText: 'Atau Cari Lokasi / Gedung / Alamat Baru' }),
+el('div', { className: 'row-2' }, [
+el('input', { type: 'text', id: 'plan-cari-q', placeholder: 'Ketik nama tempat, misal: Mall Taman Palem' }),
+el('button', { className: 'btn btn-primary btn-sm', innerText: 'Cari', onclick: cariLokasiPlan })
+]),
+el('div', { id: 'plan-search-res', className: 'search-results hidden' })
+]),
+buatInputGroup('Nama Tempat Tujuan', { type: 'text', id: 'plan-nama-tujuan', placeholder: 'Otomatis terisi saat cari atau isi nama perusahaan' }),
+el('div', { className: 'row-2' }, [
+buatInputGroup('Bertemu Dengan (PIC)', { type: 'text', id: 'plan-bertemu', placeholder: 'Contoh: Bpk. Andi / Ibu Sari' }),
+buatInputGroup('Keperluan Kunjungan', { type: 'text', id: 'plan-keperluan', placeholder: 'Contoh: Presentasi / Tagihan' })
+]),
+el('div', { className: 'row-2' }, [
+buatInputGroup('Latitude (Otomatis)', { type: 'text', id: 'plan-lat', value: '0', readonly: 'readonly' }),
+buatInputGroup('Longitude (Otomatis)', { type: 'text', id: 'plan-lng', value: '0', readonly: 'readonly' })
+]),
+buatInputGroup('Radius Toleransi Check-In (Dikunci Sistem)', { type: 'text', id: 'plan-radius', value: '100 Meter (Tetap)', readonly: 'readonly' }),
+el('div', { style: 'font-size:11px;color:#555;margin-bottom:4px;', innerText: 'Geser pin atau klik peta di bawah untuk menyesuaikan titik tepat lokasi:' }),
+el('div', { id: 'map-plan-picker' }),
+el('div', { className: 'row-2', style: 'margin-top:8px;' }, [
+el('button', { className: 'btn btn-outline btn-sm', innerText: 'Pakai GPS Saya Saat Ini', onclick: isiGpsKePlan }),
+el('button', { className: 'btn btn-success btn-sm', innerText: '+ Simpan ke Rencana', onclick: simpanVisitPlanBaru })
+])
+]);
+const tblPlan = el('div', { className: 'panel-box', style: 'background:#fff;' }, [
+el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px;' }, [
+el('strong', { id: 'judul-daftar-plan-user', style: 'font-size:13px;', innerText: 'Daftar Rencana Kunjungan:' }),
+el('span', { className: 'badge badge-kantor', style: 'font-size:10px;', innerText: 'Auto-Sync 10d' })
+]),
+el('div', { className: 'table-wrap' }, [
+el('table', {}, [
+el('thead', {}, [el('tr', {}, ['No', 'Tujuan & PIC', 'Keperluan', 'Status', 'Aksi'].map(h => el('th', { innerText: h })))]),
 el('tbody', { id: 'tabel-user-plans' }, [el('tr', {}, [el('td', { colspan: '5', innerText: 'Memuat...' })])])
 ])
 ])
@@ -330,7 +431,7 @@ el('span', { className: 'badge badge-kantor', style: 'font-size:10px;', innerTex
 ]);
 mon.appendChild(fBar);
 const boxPending = el('div', { id: 'admin-pending-box', className: 'panel-box hidden no-print', style: 'background:#fffbeb;border-color:#fcd34d;' }, [
-el('strong', { style: 'font-size:13px;color:#92400e;display:block;margin-bottom:6px;', innerText: 'Permintaan Penghapusan Visit Plan Menunggu Persetujuan Admin:' }),
+el('strong', { style: 'font-size:13px;color:#92400e;display:block;margin-bottom:6px;', innerText: 'Permintaan Pembatalan Visit Plan Menunggu Persetujuan Admin:' }),
 el('div', { className: 'table-wrap', style: 'margin-top:4px;' }, [
 el('table', {}, [
 el('thead', {}, [el('tr', {}, ['Tanggal', 'Karyawan', 'Tujuan', 'PIC & Keperluan', 'Alasan User', 'Keputusan'].map(h => el('th', { innerText: h })))]),
@@ -352,7 +453,7 @@ document.createTextNode(' | Karyawan: '), el('b', { id: 'rep-karyawan', innerTex
 ]);
 const kpiRow = el('div', { className: 'kpi-grid' }, [
 el('div', { className: 'kpi-card', style: 'border-left-color:#198754;' }, [el('div', { className: 'kpi-label', innerText: 'Total Sesi Kehadiran' }), el('div', { className: 'kpi-val', id: 'kpi-sesi', innerText: '0 Sesi' })]),
-el('div', { className: 'kpi-card', style: 'border-left-color:#fd7e14;' }, [el('div', { className: 'kpi-label', innerText: 'Jadwal Visit Plan' }), el('div', { className: 'kpi-val', id: 'kpi-plan', innerText: '0 Tujuan' })]),
+el('div', { className: 'kpi-card', style: 'border-left-color:#fd7e14;' }, [el('div', { className: 'kpi-label', innerText: 'Jadwal Visit Plan Aktif' }), el('div', { className: 'kpi-val', id: 'kpi-plan', innerText: '0 Tujuan' })]),
 el('div', { className: 'kpi-card', style: 'border-left-color:#0d6efd;' }, [el('div', { className: 'kpi-label', innerText: 'Total Durasi Kerja' }), el('div', { className: 'kpi-val', id: 'rep-durasi', innerText: '0 Jam 0 Menit' })]),
 el('div', { className: 'kpi-card', style: 'border-left-color:#6f42c1;' }, [el('div', { className: 'kpi-label', innerText: 'Total Jarak Rute' }), el('div', { className: 'kpi-val', id: 'rep-jarak', innerText: '0 km (0 Titik)' })])
 ]);
@@ -461,7 +562,8 @@ el('tbody', { id: 'tabel-kelola-user' }, [el('tr', {}, [el('td', { colspan: '7',
     totalMenit += (item.durasiMenit || 0);
   });
 
-  (plansList || []).forEach(p => {
+  const activePlans = (plansList || []).filter(p => p.status !== 'DIBATALKAN');
+  activePlans.forEach(p => {
     if (!planByDate[p.tanggal]) planByDate[p.tanggal] = [];
     planByDate[p.tanggal].push(p);
   });
@@ -507,7 +609,7 @@ el('tbody', { id: 'tabel-kelola-user' }, [el('tr', {}, [el('td', { colspan: '7',
     grid.appendChild(cell);
   }
   targetContainer.appendChild(grid);
-  return { totalHari: uniqueDates.size, totalMenit, totalPlans: (plansList || []).length };
+  return { totalHari: uniqueDates.size, totalMenit, totalPlans: activePlans.length };
 }
 
 async function callApi(payload) {
@@ -780,7 +882,7 @@ selPlan.disabled = true;
 selPlan.disabled = false;
 const sisaPlans = res.plans.filter(p => p.status === 'TERJADWAL');
 if (sisaPlans.length === 0) {
-selPlan.appendChild(el('option', { value: '', innerText: 'Semua kunjungan hari ini selesai / menunggu approval' }));
+selPlan.appendChild(el('option', { value: '', innerText: 'Semua kunjungan hari ini selesai / dibatalkan' }));
 selPlan.disabled = true;
 } else {
 sisaPlans.forEach(p => selPlan.appendChild(el('option', { value: p.planId, innerText: 'Tujuan #' + p.urutan + ' - ' + p.namaTujuan + ' (' + p.bertemuDengan + ')' })));
@@ -815,18 +917,25 @@ tbodyPlan.appendChild(el('tr', {}, [el('td', { colspan: '5', innerText: 'Belum a
 } else {
 res.plans.forEach(p => {
 const tdAct = el('td', {});
-if (p.status === 'TERJADWAL') {
-tdAct.appendChild(el('button', { className: 'btn btn-warning btn-xs', innerText: 'Ajukan Hapus', onclick: () => ajukanHapusPlan(p.planId, p.namaTujuan) }));
+const tdStatus = el('td', {});
+if (p.status === 'DIBATALKAN') {
+tdStatus.appendChild(el('span', { className: 'badge badge-cancel', innerText: 'DIBATALKAN' }));
+tdAct.innerText = p.alasanHapus || '-';
 } else if (p.status === 'PENGAJUAN_HAPUS') {
+tdStatus.appendChild(el('span', { className: 'badge badge-pending', innerText: 'PENGAJUAN_HAPUS' }));
 tdAct.appendChild(el('span', { className: 'badge badge-pending', innerText: 'Menunggu Admin' }));
+} else if (p.status === 'TERJADWAL') {
+tdStatus.innerText = 'TERJADWAL';
+tdAct.appendChild(el('button', { className: 'btn btn-warning btn-xs', innerText: 'Ajukan Batal', onclick: () => ajukanHapusPlan(p.planId, p.namaTujuan) }));
 } else {
+tdStatus.innerText = p.status;
 tdAct.innerText = '-';
 }
 tbodyPlan.appendChild(el('tr', {}, [
 el('td', { innerText: '#' + p.urutan }),
 el('td', { innerText: p.namaTujuan + ' (PIC: ' + p.bertemuDengan + ')' }),
 el('td', { innerText: p.keperluan }),
-el('td', { innerText: p.status }),
+tdStatus,
 tdAct
 ]));
 });
@@ -1142,24 +1251,53 @@ await muatDataAdmin(false);
 if (autoRefreshInterval) clearInterval(autoRefreshInterval);
 autoRefreshInterval = setInterval(async () => {
 if (!currentUser || currentUser.role !== 'Admin' || isRefreshingAuto || document.querySelector('.modal-backdrop')) return;
-if (!document.getElementById('admin-tab-monitor').classList.contains('hidden')) {
 isRefreshingAuto = true;
 try { await muatDataAdmin(true); } finally { isRefreshingAuto = false; }
-}
 }, 10000);
 }
 async function prosesApprovalHapusAdmin(planId, keputusan) {
-const label = keputusan === 'SETUJU' ? 'menyetujui & menghapus' : 'menolak';
+const label = keputusan === 'SETUJU' ? 'menyetujui pembatalan (status DIBATALKAN)' : 'menolak pengajuan (Reject)';
 const yakin = await tampilModal({
 tipe: 'confirm',
-judul: 'Persetujuan Admin',
-pesan: 'Yakin ingin ' + label + ' rencana kunjungan ini?',
-tombolOk: 'Ya, Lanjutkan'
+judul: 'Konfirmasi Keputusan Admin',
+pesan: 'Yakin ingin ' + label + ' untuk rencana kunjungan ini?',
+tombolOk: 'Ya, Proses'
 });
 if (!yakin) return;
 const res = await callApi({ action: 'prosesHapusPlanAdmin', planId, keputusan });
 await muatDataAdmin(true);
 await tampilModal({ judul: 'Informasi', pesan: res.message });
+}
+function renderNotifikasiLoncengAdmin(pendingList) {
+const badge = document.getElementById('admin-bell-badge');
+const listEl = document.getElementById('admin-bell-list');
+if (!badge || !listEl) return;
+const jml = pendingList ? pendingList.length : 0;
+if (jml > 0) {
+badge.innerText = String(jml);
+badge.classList.remove('hidden');
+if (jml > prevPendingCount) bunyikanNotifAdmin();
+} else {
+badge.classList.add('hidden');
+}
+prevPendingCount = jml;
+listEl.innerHTML = '';
+if (jml === 0) {
+listEl.appendChild(el('div', { style: 'font-size:12px;color:#64748b;text-align:center;padding:12px;', innerText: 'Tidak ada pengajuan yang menunggu.' }));
+} else {
+pendingList.forEach(pd => {
+const itemBox = el('div', { className: 'bell-item' }, [
+el('div', { style: 'font-weight:bold;color:#92400e;', innerText: 'Pembatalan Visit Plan (' + pd.tanggal + ')' }),
+el('div', { style: 'margin-top:2px;color:#334155;', innerText: pd.nama + ' • ' + pd.namaTujuan }),
+el('div', { style: 'font-size:11px;color:#64748b;margin-top:2px;', innerText: 'Alasan: ' + (pd.alasanHapus || '-') }),
+el('div', { style: 'display:flex;gap:6px;margin-top:6px;' }, [
+el('button', { className: 'btn btn-danger btn-xs', innerText: 'Setujui Batal', onclick: () => { toggleDropdownLonceng(); prosesApprovalHapusAdmin(pd.planId, 'SETUJU'); } }),
+el('button', { className: 'btn btn-outline btn-xs', innerText: 'Reject', onclick: () => { toggleDropdownLonceng(); prosesApprovalHapusAdmin(pd.planId, 'TOLAK'); } })
+])
+]);
+listEl.appendChild(itemBox);
+});
+}
 }
 async function muatDataAdmin(silent) {
 bangunUIAdmin();
@@ -1175,6 +1313,7 @@ const res = await callApi({ action: 'getDataAdmin', tanggal: tgl, filterUserId: 
 if (res.status !== 'success') { statusBox.className = 'alert alert-danger'; statusBox.innerText = res.message; return; }
 lastAdminData = res;
 const userMap = {};
+renderNotifikasiLoncengAdmin(res.pendingDeletes || []);
 const selDiv = document.getElementById('admin-divisi'), curDiv = selDiv.value;
 const kalDiv = document.getElementById('kal-divisi'), curKalDiv = kalDiv.value;
 const datalistDiv = document.getElementById('list-divisi-saran');
@@ -1231,8 +1370,8 @@ if (res.pendingDeletes && res.pendingDeletes.length > 0) {
 pendingBox.classList.remove('hidden');
 res.pendingDeletes.forEach(pd => {
 const tdBtns = el('td', { style: 'display:flex;gap:4px;justify-content:center;' }, [
-el('button', { className: 'btn btn-danger btn-xs', innerText: 'Setujui Hapus', onclick: () => prosesApprovalHapusAdmin(pd.planId, 'SETUJU') }),
-el('button', { className: 'btn btn-outline btn-xs', innerText: 'Tolak', onclick: () => prosesApprovalHapusAdmin(pd.planId, 'TOLAK') })
+el('button', { className: 'btn btn-danger btn-xs', innerText: 'Setujui Batal', onclick: () => prosesApprovalHapusAdmin(pd.planId, 'SETUJU') }),
+el('button', { className: 'btn btn-outline btn-xs', innerText: 'Reject', onclick: () => prosesApprovalHapusAdmin(pd.planId, 'TOLAK') })
 ]);
 tbodyPending.appendChild(el('tr', {}, [
 el('td', { innerText: pd.tanggal }),
@@ -1246,11 +1385,12 @@ tdBtns
 } else {
 pendingBox.classList.add('hidden');
 }
+const activePlans = (res.plans || []).filter(p => p.status !== 'DIBATALKAN');
 document.getElementById('rep-tgl').innerText = res.tanggal;
 document.getElementById('rep-divisi').innerText = filterDivisi === 'ALL' ? 'Semua Divisi' : filterDivisi;
 document.getElementById('rep-karyawan').innerText = filterUser === 'ALL' ? 'Semua Karyawan' : (filterUser + ' - ' + (userMap[filterUser] || ''));
 document.getElementById('kpi-sesi').innerText = res.absensi.length + ' Sesi';
-document.getElementById('kpi-plan').innerText = (res.plans ? res.plans.length : 0) + ' Tujuan';
+document.getElementById('kpi-plan').innerText = activePlans.length + ' Tujuan';
 const tbody = document.getElementById('tabel-admin');
 tbody.innerHTML = '';
 let totalMenitSemua = 0;
@@ -1266,12 +1406,25 @@ const tbodyPlans = document.getElementById('tabel-admin-plans');
 tbodyPlans.innerHTML = '';
 if (!res.plans || res.plans.length === 0) tbodyPlans.appendChild(el('tr', {}, [el('td', { colspan: '7', innerText: 'Tidak ada jadwal visit plan' })]));
 else res.plans.forEach(p => {
-const tdAct = el('td', { className: 'no-print' });
-if (p.status === 'TERJADWAL' || p.status === 'PENGAJUAN_HAPUS') {
-tdAct.appendChild(el('button', { className: 'btn btn-danger btn-xs', innerText: 'Hapus', onclick: () => prosesApprovalHapusAdmin(p.planId, 'SETUJU') }));
-} else tdAct.innerText = '-';
+const tdAct = el('td', { className: 'no-print', style: 'display:flex;gap:4px;justify-content:center;flex-wrap:wrap;' });
+const tdSt = el('td', {});
+if (p.status === 'DIBATALKAN') {
+tdSt.appendChild(el('span', { className: 'badge badge-cancel', innerText: 'DIBATALKAN' }));
+tdAct.innerText = p.alasanHapus ? ('Alasan: ' + p.alasanHapus) : '-';
+} else if (p.status === 'PENGAJUAN_HAPUS') {
+tdSt.appendChild(el('span', { className: 'badge badge-pending', innerText: 'PENGAJUAN_HAPUS' }));
+tdAct.appendChild(el('button', { className: 'btn btn-danger btn-xs', innerText: 'Setujui Batal', onclick: () => prosesApprovalHapusAdmin(p.planId, 'SETUJU') }));
+tdAct.appendChild(el('button', { className: 'btn btn-outline btn-xs', innerText: 'Reject', onclick: () => prosesApprovalHapusAdmin(p.planId, 'TOLAK') }));
+} else if (p.status === 'TERJADWAL') {
+tdSt.innerText = 'TERJADWAL';
+tdAct.appendChild(el('button', { className: 'btn btn-danger btn-xs', innerText: 'Batalkan', onclick: () => prosesApprovalHapusAdmin(p.planId, 'SETUJU') }));
+} else {
+tdSt.innerText = p.status;
+tdAct.innerText = '-';
+}
 const tr = document.createElement('tr');
-[p.nama, '#' + p.urutan, p.namaTujuan, p.bertemuDengan, p.keperluan, p.status].forEach(val => tr.appendChild(el('td', { innerText: String(val) })));
+[p.nama, '#' + p.urutan, p.namaTujuan, p.bertemuDengan, p.keperluan].forEach(val => tr.appendChild(el('td', { innerText: String(val) })));
+tr.appendChild(tdSt);
 tr.appendChild(tdAct);
 tbodyPlans.appendChild(tr);
 });
@@ -1303,8 +1456,7 @@ if (!silent) setTimeout(() => leafletMap.invalidateSize(), 200);
 mapLayerGroup.clearLayers();
 const bounds = [];
 const planLinePerUser = {};
-if (res.plans) {
-res.plans.forEach(p => {
+activePlans.forEach(p => {
 const ptPlan = [p.lat, p.lng];
 bounds.push(ptPlan);
 if (!planLinePerUser[p.userId]) planLinePerUser[p.userId] = [];
@@ -1314,7 +1466,6 @@ L.circle(ptPlan, { color: '#fd7e14', weight: 2, fillColor: '#fd7e14', fillOpacit
 .bindPopup('Jadwal Visit #' + p.urutan + ': ' + p.namaTujuan + ' | PIC: ' + p.bertemuDengan + ' (' + p.keperluan + ')')
 .addTo(mapLayerGroup);
 });
-}
 Object.keys(planLinePerUser).forEach(uid => {
 const pCoords = planLinePerUser[uid];
 if (pCoords.length > 1) L.polyline(pCoords, { color: '#fd7e14', weight: 3, dashArray: '8, 8' }).addTo(mapLayerGroup);
@@ -1365,7 +1516,7 @@ L.circleMarker(ptOut, { color: '#ffffff', weight: 2, fillColor: '#dc3545', radiu
 if (!silent && bounds.length > 0) leafletMap.fitBounds(bounds, { padding: [60, 60] });
 }
 statusBox.className = 'alert alert-success';
-statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' sesi absensi & ' + (res.plans ? res.plans.length : 0) + ' jadwal visit plan pada ' + res.tanggal + '.';
+statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' sesi absensi & ' + activePlans.length + ' jadwal visit plan aktif pada ' + res.tanggal + '.';
 }
 async function muatKalenderBulanan() {
 const bulan = document.getElementById('kal-bulan').value;
@@ -1481,6 +1632,7 @@ document.getElementById('view-admin').classList.add('hidden');
 document.getElementById('view-login').classList.remove('hidden');
 document.getElementById('login-pass').value = '';
 }
+
 </script>
 </body>
 </html>
