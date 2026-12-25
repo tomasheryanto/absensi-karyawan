@@ -95,17 +95,16 @@
     .bell-item { border: 1px solid #fde68a; background: #fffbeb; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
     @keyframes pulseBell { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
-    .modal-card { background: #fff; width: 100%; max-width: 390px; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.22); animation: popIn 0.15s ease-out; }
-    .modal-title { font-size: 16px; font-weight: bold; color: #0f172a; margin-bottom: 8px; }
-.modal-body { font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 14px; }
-@keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@media print {
-body { background: #fff; padding: 0; }
-.no-print { display: none !important; }
-.card-box { box-shadow: none; margin: 0; max-width: 100%; padding: 0; }
-#area-cetak-laporan { border: none; padding: 0; }
-}
-
+.modal-card { background: #fff; width: 100%; max-width: 390px; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.22); animation: popIn 0.15s ease-out; }
+.modal-title { font-size: 16px; font-weight: bold; color: #0f172a; margin-bottom: 8px; }
+    .modal-body { font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 14px; }
+    @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .card-box { box-shadow: none; margin: 0; max-width: 100%; padding: 0; }
+      #area-cetak-laporan { border: none; padding: 0; }
+    }
   </style>
 </head>
 <body>
@@ -134,7 +133,7 @@ body { background: #fff; padding: 0; }
   <div class="top-bar">
     <div>
       <h5 style="margin:0;text-align:left;">Halo, <span id="abs-nama"></span> <span id="abs-divisi" class="badge badge-div">Umum</span></h5>
-      <div style="font-size:12px;color:#666;margin-top:2px;">Tanggal: <span id="abs-tgl" class="badge">-</span> | Sesi ke-<span id="abs-sesi" class="badge">1</span></div>
+      <div style="font-size:12px;color:#666;margin-top:2px;">Tanggal: <span id="abs-tgl" class="badge">-</span> | Kunjungan ke-<span id="abs-sesi" class="badge">1</span></div>
     </div>
     <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
   </div>
@@ -160,10 +159,10 @@ body { background: #fff; padding: 0; }
 
       <div>
         <div class="panel-box" style="background:#fff;margin-bottom:10px;">
-          <strong style="font-size:13px;">Riwayat Sesi Hari Ini:</strong>
+          <strong style="font-size:13px;">Riwayat Kunjungan Hari Ini:</strong>
           <div class="table-wrap" style="max-height:145px;overflow-y:auto;">
             <table>
-              <thead><tr><th>Sesi</th><th>Masuk</th><th>Keluar</th></tr></thead>
+              <thead><tr><th>Tujuan / Lokasi</th><th>Masuk</th><th>Keluar</th></tr></thead>
               <tbody id="tabel-riwayat"><tr><td colspan="3">Memuat...</td></tr></tbody>
             </table>
           </div>
@@ -297,8 +296,8 @@ function bangunUIUserTabs() {
     const boxForm = el('div', { className: 'panel-box' }, [
       el('strong', { style: 'font-size:14px;display:block;margin-bottom:8px;', innerText: 'Buat Rencana Kunjungan (Radius Otomatis 100m)' }),
       buatInputGroup('Tanggal Kunjungan (Otomatis Memfilter Daftar di Sebelah)', { type: 'date', id: 'plan-tgl', onchange: () => muatDaftarPlanUserByTanggal(false) }),
-      el('div', { className: 'form-group' }, [
-        el('label', { innerText: 'Pilih dari Lokasi Tersimpan (Rute Sebelumnya)' }),
+el('div', { className: 'form-group' }, [
+el('label', { innerText: 'Pilih dari Lokasi Tersimpan (Rute Sebelumnya)' }),
 el('select', { id: 'select-saved-place', onchange: pilihSavedPlace }, [el('option', { value: '', innerText: '-- Pilih lokasi tersimpan atau cari baru di bawah --' })])
 ]),
 el('div', { className: 'form-group' }, [
@@ -396,16 +395,16 @@ document.createTextNode(' | Karyawan: '), el('b', { id: 'rep-karyawan', innerTex
 ])
 ]);
 const kpiRow = el('div', { className: 'kpi-grid' }, [
-el('div', { className: 'kpi-card', style: 'border-left-color:#198754;' }, [el('div', { className: 'kpi-label', innerText: 'Total Sesi Kehadiran' }), el('div', { className: 'kpi-val', id: 'kpi-sesi', innerText: '0 Sesi' })]),
+el('div', { className: 'kpi-card', style: 'border-left-color:#198754;' }, [el('div', { className: 'kpi-label', innerText: 'Total Kunjungan / Sesi' }), el('div', { className: 'kpi-val', id: 'kpi-sesi', innerText: '0 Kunjungan' })]),
 el('div', { className: 'kpi-card', style: 'border-left-color:#fd7e14;' }, [el('div', { className: 'kpi-label', innerText: 'Jadwal Visit Plan Aktif' }), el('div', { className: 'kpi-val', id: 'kpi-plan', innerText: '0 Tujuan' })]),
 el('div', { className: 'kpi-card', style: 'border-left-color:#0d6efd;' }, [el('div', { className: 'kpi-label', innerText: 'Total Durasi Kerja' }), el('div', { className: 'kpi-val', id: 'rep-durasi', innerText: '0 Jam 0 Menit' })]),
 el('div', { className: 'kpi-card', style: 'border-left-color:#6f42c1;' }, [el('div', { className: 'kpi-label', innerText: 'Total Jarak Rute' }), el('div', { className: 'kpi-val', id: 'rep-jarak', innerText: '0 km (0 Titik)' })])
 ]);
 const tblAbs = el('div', { className: 'panel-box', style: 'background:#fff;margin-bottom:0;' }, [
-el('strong', { style: 'font-size:13px;', innerText: 'A. Rekap Sesi Kehadiran:' }),
+el('strong', { style: 'font-size:13px;', innerText: 'A. Rekap Kunjungan & Kehadiran:' }),
 el('div', { className: 'table-wrap' }, [
 el('table', {}, [
-el('thead', {}, [el('tr', {}, ['Divisi', 'Nama', 'Sesi', 'Masuk', 'Keluar', 'Durasi', 'Status'].map(h => el('th', { innerText: h })))]),
+el('thead', {}, [el('tr', {}, ['Divisi', 'Nama', 'Tujuan / Lokasi', 'Masuk', 'Keluar', 'Durasi', 'Status'].map(h => el('th', { innerText: h })))]),
 el('tbody', { id: 'tabel-admin' }, [el('tr', {}, [el('td', { colspan: '7', innerText: 'Memuat...' })])])
 ])
 ])
@@ -542,8 +541,8 @@ el('tbody', { id: 'tabel-kelola-user' }, [el('tr', {}, [el('td', { colspan: '7',
         const lastRec = recs.at(recs.length - 1);
         const lastOut = (lastRec.jamKeluar && lastRec.jamKeluar !== '-') ? lastRec.jamKeluar.slice(0, 5) : 'Aktif';
         const labelRingkas = showUserPrefix
-          ? (recs.length + ' Sesi Hadir')
-          : (recs.length + ' Sesi (' + firstIn + '-' + lastOut + ')');
+          ? (recs.length + ' Kunjungan')
+          : (recs.length + ' Kunjungan (' + firstIn + '-' + lastOut + ')');
         cell.appendChild(el('span', { className: hasUnfinished ? 'cal-tag-warn' : 'cal-tag-sum', innerText: labelRingkas }));
       }
       if (dayPlans.length > 0) {
@@ -837,11 +836,17 @@ if (prevChoice && sisaPlans.some(p => p.planId === prevChoice)) selPlan.value = 
 perbaruiBannerPlan();
 const btn = document.getElementById('btn-submit-absen');
 btn.className = res.mode === 'CHECK_IN' ? 'btn btn-success' : 'btn btn-warning';
-btn.innerText = (res.mode === 'CHECK_IN' ? 'CHECK-IN' : 'CHECK-OUT') + ' (Sesi ke-' + res.sesiBerikutnya + ')';
+btn.innerText = (res.mode === 'CHECK_IN' ? 'CHECK-IN' : 'CHECK-OUT') + ' (Kunjungan ke-' + res.sesiBerikutnya + ')';
 const tbody = document.getElementById('tabel-riwayat');
 tbody.innerHTML = '';
-if (res.riwayat.length === 0) tbody.appendChild(el('tr', {}, [el('td', { colspan: '3', innerText: 'Belum ada absensi hari ini' })]));
-else res.riwayat.forEach(r => tbody.appendChild(el('tr', {}, ['Sesi ' + r.sesiKe, r.jamMasuk, r.jamKeluar].map(val => el('td', { innerText: String(val) })))));
+if (res.riwayat.length === 0) {
+tbody.appendChild(el('tr', {}, [el('td', { colspan: '3', innerText: 'Belum ada kunjungan hari ini' })]));
+} else {
+res.riwayat.slice().reverse().forEach(r => {
+const labelLok = (r.tujuan || 'Kantor') + ' (#' + r.sesiKe + ')';
+tbody.appendChild(el('tr', {}, [labelLok, r.jamMasuk, r.jamKeluar].map(val => el('td', { innerText: String(val) }))));
+});
+}
 }
 }
 async function muatDaftarPlanUserByTanggal(silent) {
@@ -1141,7 +1146,7 @@ dayPlans.forEach(p => {
 detailBox.appendChild(el('div', { style: 'margin-top:4px;color:#5b21b6;', innerText: '• Plan #' + p.urutan + ': ' + p.namaTujuan + ' | PIC: ' + p.bertemuDengan + ' (' + p.keperluan + ') [' + p.status + ']' }));
 });
 recs.forEach(r => {
-detailBox.appendChild(el('div', { style: 'margin-top:4px;color:#0f5132;', innerText: '• Sesi ' + r.sesiKe + ': Masuk ' + r.jamMasuk + ' - Keluar ' + r.jamKeluar }));
+detailBox.appendChild(el('div', { style: 'margin-top:4px;color:#0f5132;', innerText: '• ' + (r.tujuan || 'Kantor') + ' (#' + r.sesiKe + '): Masuk ' + r.jamMasuk + ' - Keluar ' + r.jamKeluar }));
 });
 }
 });
@@ -1333,16 +1338,17 @@ const activePlans = (res.plans || []).filter(p => p.status !== 'DIBATALKAN');
 document.getElementById('rep-tgl').innerText = res.tanggal;
 document.getElementById('rep-divisi').innerText = filterDivisi === 'ALL' ? 'Semua Divisi' : filterDivisi;
 document.getElementById('rep-karyawan').innerText = filterUser === 'ALL' ? 'Semua Karyawan' : (filterUser + ' - ' + (userMap[filterUser] || ''));
-document.getElementById('kpi-sesi').innerText = res.absensi.length + ' Sesi';
+document.getElementById('kpi-sesi').innerText = res.absensi.length + ' Kunjungan';
 document.getElementById('kpi-plan').innerText = activePlans.length + ' Tujuan';
 const tbody = document.getElementById('tabel-admin');
 tbody.innerHTML = '';
 let totalMenitSemua = 0;
-if (res.absensi.length === 0) tbody.appendChild(el('tr', {}, [el('td', { colspan: '7', innerText: 'Tidak ada data absensi' })]));
+if (res.absensi.length === 0) tbody.appendChild(el('tr', {}, [el('td', { colspan: '7', innerText: 'Tidak ada data kunjungan' })]));
 else res.absensi.forEach(a => {
 totalMenitSemua += (a.durasiMenit || 0);
+const labelLok = (a.tujuan || 'Kantor') + ' (#' + a.sesiKe + ')';
 const tr = document.createElement('tr');
-[a.divisi || 'Umum', a.nama, 'Sesi ' + a.sesiKe, a.jamMasuk, a.jamKeluar, a.durasiText, a.status].forEach(val => tr.appendChild(el('td', { innerText: String(val) })));
+[a.divisi || 'Umum', a.nama, labelLok, a.jamMasuk, a.jamKeluar, a.durasiText, a.status].forEach(val => tr.appendChild(el('td', { innerText: String(val) })));
 tbody.appendChild(tr);
 });
 document.getElementById('rep-durasi').innerText = Math.floor(totalMenitSemua / 60) + ' Jam ' + (totalMenitSemua % 60) + ' Menit';
@@ -1436,31 +1442,33 @@ L.polyline(coords, { color: '#1a73e8', weight: 4, opacity: 0.95 }).addTo(mapLaye
 titikGabung.forEach(g => {
 const labelNo = g.startNo === g.endNo ? String(g.startNo) : (g.startNo + '-' + g.endNo);
 const lebarPin = labelNo.length > 2 ? 32 : 22;
-const pinNode = el('div', { className: 'pin-nomor', style: 'width:' + lebarPin + 'px;border-radius:11px;', innerText: labelNo });
+const pinNode = el('div', { className: 'pin-nomor', style: 'width:' + lebarPin + 'px;border-radius:11px;', innerText
+: labelNo });
 const numIcon = L.divIcon({ className: '', html: pinNode.outerHTML, iconSize: [lebarPin, 22], iconAnchor: [lebarPin / 2, 11] });
 const infoWaktu = g.startTime === g.endTime ? g.startTime : (g.startTime + ' s/d ' + g.endTime);
 L.marker([g.lat, g.lng], { icon: numIcon }).bindPopup('Titik #' + labelNo + ' (' + infoWaktu + ') - ' + (userMap[g.userId] || g.userId)).addTo(mapLayerGroup);
 });
 res.absensi.forEach(a => {
+const labelLokasiMap = a.nama + ' [' + (a.tujuan || 'Kantor') + ']';
 if (a.latMasuk && a.lngMasuk) {
 const ptIn = [Number(a.latMasuk), Number(a.lngMasuk)];
 bounds.push(ptIn);
 L.circleMarker(ptIn, { color: '#ffffff', weight: 2, fillColor: '#198754', radius: 8, fillOpacity: 1 })
-.bindTooltip('IN ' + a.jamMasuk.slice(0, 5) + ' • ' + a.nama, { permanent: true, className: 'badge-map-in', direction: 'top', offset: [0, -8] })
-.bindPopup(a.nama + ' - Check-In Sesi ' + a.sesiKe + ' (' + a.jamMasuk + ')').addTo(mapLayerGroup);
+.bindTooltip('IN ' + a.jamMasuk.slice(0, 5) + ' • ' + labelLokasiMap, { permanent: true, className: 'badge-map-in', direction: 'top', offset: [0, -8] })
+.bindPopup(labelLokasiMap + ' - Check-In (' + a.jamMasuk + ')').addTo(mapLayerGroup);
 }
 if (a.latKeluar && a.lngKeluar) {
 const ptOut = [Number(a.latKeluar), Number(a.lngKeluar)];
 bounds.push(ptOut);
 L.circleMarker(ptOut, { color: '#ffffff', weight: 2, fillColor: '#dc3545', radius: 8, fillOpacity: 1 })
-.bindTooltip('OUT ' + a.jamKeluar.slice(0, 5) + ' • ' + a.nama, { permanent: true, className: 'badge-map-out', direction: 'bottom', offset: [0, 8] })
-.bindPopup(a.nama + ' - Check-Out Sesi ' + a.sesiKe + ' (' + a.jamKeluar + ')').addTo(mapLayerGroup);
+.bindTooltip('OUT ' + a.jamKeluar.slice(0, 5) + ' • ' + labelLokasiMap, { permanent: true, className: 'badge-map-out', direction: 'bottom', offset: [0, 8] })
+.bindPopup(labelLokasiMap + ' - Check-Out (' + a.jamKeluar + ')').addTo(mapLayerGroup);
 }
 });
 if (!silent && bounds.length > 0) leafletMap.fitBounds(bounds, { padding: [60, 60] });
 }
 statusBox.className = 'alert alert-success';
-statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' sesi absensi & ' + activePlans.length + ' jadwal visit plan aktif pada ' + res.tanggal + '.';
+statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' riwayat kunjungan & ' + activePlans.length + ' jadwal visit plan aktif pada ' + res.tanggal + '.';
 }
 async function muatKalenderBulanan() {
 const bulan = document.getElementById('kal-bulan').value;
@@ -1560,8 +1568,8 @@ if (!lastAdminData || !lastAdminData.absensi || lastAdminData.absensi.length ===
 tampilModal({ judul: 'Export CSV', pesan: 'Tidak ada data untuk diunduh!' });
 return;
 }
-const header = ['Tanggal', 'Divisi', 'User_ID', 'Nama', 'Sesi_Ke', 'Jam_Masuk', 'Lat_Masuk', 'Lng_Masuk', 'Jam_Keluar', 'Lat_Keluar', 'Lng_Keluar', 'Durasi', 'Status'];
-const rows = lastAdminData.absensi.map(a => [lastAdminData.tanggal, '"' + (a.divisi || 'Umum') + '"', a.userId, '"' + a.nama + '"', a.sesiKe, a.jamMasuk, a.latMasuk, a.lngMasuk, a.jamKeluar, a.latKeluar, a.lngKeluar, '"' + a.durasiText + '"', a.status].join(','));
+const header = ['Tanggal', 'Divisi', 'User_ID', 'Nama', 'Tujuan_Lokasi', 'Kunjungan_Ke', 'Jam_Masuk', 'Lat_Masuk', 'Lng_Masuk', 'Jam_Keluar', 'Lat_Keluar', 'Lng_Keluar', 'Durasi', 'Status'];
+const rows = lastAdminData.absensi.map(a => [lastAdminData.tanggal, '"' + (a.divisi || 'Umum') + '"', a.userId, '"' + a.nama + '"', '"' + (a.tujuan || 'Kantor') + '"', a.sesiKe, a.jamMasuk, a.latMasuk, a.lngMasuk, a.jamKeluar, a.latKeluar, a.lngKeluar, '"' + a.durasiText + '"', a.status].join(','));
 const link = document.createElement('a');
 link.setAttribute('href', encodeURI('data:text/csv;charset=utf-8,' + [header.join(',')].concat(rows).join('\n')));
 link.setAttribute('download', 'Laporan_Absensi_' + lastAdminData.tanggal + '.csv');
