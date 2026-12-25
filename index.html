@@ -21,6 +21,7 @@
     .btn-success { background: #198754; color: #fff; }
     .btn-warning { background: #fd7e14; color: #fff; }
     .btn-danger { background: #dc3545; color: #fff; }
+    .btn-dark { background: #212529; color: #fff; }
     .btn-outline { background: transparent; border: 1px solid #ccc; color: #555; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .alert { padding: 10px; border-radius: 8px; font-size: 13px; text-align: center; margin-bottom: 12px; line-height: 1.4; }
@@ -41,7 +42,7 @@
     th { background: #f8f9fa; }
     .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
     .filter-item { flex: 1; min-width: 140px; }
-    #map-admin { width: 100%; height: 360px; border-radius: 10px; border: 1px solid #ccc; margin-top: 10px; z-index: 1; }
+    #map-admin { width: 100%; height: 380px; border-radius: 10px; border: 1px solid #ccc; margin-top: 10px; z-index: 1; }
     .tabs { display: flex; gap: 8px; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
     .tab-btn { padding: 8px 16px; border: none; border-radius: 8px; background: #e9ecef; font-weight: bold; cursor: pointer; font-size: 13px; }
     .tab-btn.active { background: #0d6efd; color: #fff; }
@@ -49,6 +50,16 @@
     .panel-box { border: 1px solid #dee2e6; border-radius: 10px; padding: 16px; background: #fafafa; }
     .row-2 { display: flex; gap: 8px; }
     .row-2 > div { flex: 1; }
+    #area-cetak-laporan { background: #fff; padding: 14px; border-radius: 10px; border: 1px solid #e2e8f0; }
+    .report-header { border-bottom: 2px solid #0d6efd; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .pin-nomor { background: #0d6efd; color: #fff; border: 2px solid #fff; border-radius: 50%; width: 22px; height: 22px; line-height: 18px; text-align: center; font-size: 11px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+    .leaflet-tooltip { font-size: 11px; font-weight: bold; padding: 2px 6px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .card-box { box-shadow: none; margin: 0; max-width: 100%; padding: 0; }
+      #area-cetak-laporan { border: none; padding: 0; }
+    }
   </style>
 </head>
 <body>
@@ -112,55 +123,17 @@
 </div>
 
 <div class="card-box card-admin hidden" id="view-admin">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+  <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
     <h5 style="margin: 0; text-align: left;">Panel Administrator Absensi</h5>
     <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
   </div>
 
-  <div class="tabs">
-    <button id="tab-btn-monitor" class="tab-btn active" onclick="gantiTabAdmin('monitor')">Monitoring & Peta</button>
+  <div class="tabs no-print">
+    <button id="tab-btn-monitor" class="tab-btn active" onclick="gantiTabAdmin('monitor')">Monitoring & Laporan Visual</button>
     <button id="tab-btn-users" class="tab-btn" onclick="gantiTabAdmin('users')">Kelola Karyawan & Radius Lokasi</button>
   </div>
 
-  <div id="admin-tab-monitor">
-    <div class="filter-bar">
-      <div class="filter-item">
-        <label>Tanggal</label>
-        <input type="date" id="admin-tgl">
-      </div>
-      <div class="filter-item">
-        <label>Karyawan</label>
-        <select id="admin-user">
-          <option value="ALL">Semua Karyawan</option>
-        </select>
-      </div>
-      <div style="display: flex; gap: 8px;">
-        <button class="btn btn-primary btn-sm" onclick="muatDataAdmin()">Tampilkan</button>
-        <button class="btn btn-success btn-sm" onclick="exportLaporanCSV()">Download Excel (CSV)</button>
-      </div>
-    </div>
-
-    <div id="admin-status" class="alert alert-info">Memuat data...</div>
-    <div id="admin-summary" class="alert alert-success hidden"></div>
-
-    <strong style="font-size: 14px;">Peta Lokasi Absen, Radius User & Rute Pergerakan:</strong>
-    <div id="map-admin"></div>
-
-    <div class="table-wrap" style="margin-top: 18px;">
-      <strong style="font-size: 14px;">Rekap Sesi & Durasi Kerja:</strong>
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th><th>Nama</th><th>Sesi</th><th>Masuk</th><th>Keluar</th><th>Durasi</th><th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="tabel-admin">
-          <tr><td colspan="7">Memuat...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
+  <div id="admin-tab-monitor"></div>
   <div id="admin-tab-users" class="hidden"></div>
 </div>
 
@@ -186,6 +159,12 @@ const CDN_LEAFLET = [
   'com/leaflet@1.9.4/dist'
 ].join('');
 
+const CDN_CANVAS = [
+  'https:/',
+  '/cdn.jsdelivr.',
+  'net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
+].join('');
+
 let currentUser = null;
 let modelsLoaded = false;
 let videoStream = null;
@@ -200,61 +179,134 @@ let leafletMap = null;
 let mapLayerGroup = null;
 let lastAdminData = null;
 
-function bangunUIKelolaUser() {
-  const wadah = document.getElementById('admin-tab-users');
-  if (!wadah || wadah.innerHTML.trim() !== '') return;
-
-  const grid = document.createElement('div');
-  grid.className = 'grid-2';
-
-  const boxTambah = document.createElement('div');
-  boxTambah.className = 'panel-box';
-  boxTambah.innerHTML = [
-    '<strong style="font-size:14px;display:block;margin-bottom:10px;">Tambah Karyawan Baru</strong>',
-    '<div class="form-group"><label>User ID</label><input type="text" id="new-uid" placeholder="Contoh: MKT01"></div>',
-    '<div class="form-group"><label>Nama Lengkap</label><input type="text" id="new-nama" placeholder="Contoh: Budi Marketing"></div>',
-    '<div class="form-group"><label>Password</label><input type="text" id="new-pass" placeholder="Minimal 6 karakter"></div>',
-    '<div class="row-2 form-group"><div><label>Latitude Target</label><input type="number" step="any" id="new-lat" value="0"></div><div><label>Longitude Target</label><input type="number" step="any" id="new-lng" value="0"></div></div>',
-    '<div class="form-group"><label>Radius (Meter) - Isi 0 jika Mobile/Bebas</label><input type="number" id="new-radius" value="0"></div>',
-    '<button class="btn btn-outline btn-sm" style="margin-bottom:6px;" onclick="isiGpsForm(\'new\')">Isi GPS Lokasi Saya</button>',
-    '<button class="btn btn-success" onclick="simpanKaryawanBaru()">Simpan Karyawan Baru</button>'
-  ].join('');
-
-  const boxEdit = document.createElement('div');
-  boxEdit.className = 'panel-box';
-  boxEdit.innerHTML = [
-    '<strong style="font-size:14px;display:block;margin-bottom:10px;">Atur / Ubah Radius Lokasi Karyawan</strong>',
-    '<div class="form-group"><label>Pilih Karyawan</label><select id="edit-loc-uid" onchange="pilihUserEditLokasi()"></select></div>',
-    '<div class="row-2 form-group"><div><label>Latitude Target</label><input type="number" step="any" id="edit-lat" value="0"></div><div><label>Longitude Target</label><input type="number" step="any" id="edit-lng" value="0"></div></div>',
-    '<div class="form-group"><label>Radius (Meter) - Isi 0 jika Mobile/Bebas</label><input type="number" id="edit-radius" value="0"></div>',
-    '<div class="row-2" style="margin-bottom:6px;"><button class="btn btn-outline btn-sm" onclick="isiGpsForm(\'edit\')">Ambil GPS Sekarang</button><button class="btn btn-warning btn-sm" onclick="setModeBebas()">Set Bebas / Mobile (0m)</button></div>',
-    '<button class="btn btn-primary" onclick="simpanUpdateLokasiUser()">Update Lokasi Karyawan</button>'
-  ].join('');
-
-  grid.appendChild(boxTambah);
-  grid.appendChild(boxEdit);
-  wadah.appendChild(grid);
-
-  const wrapTabel = document.createElement('div');
-  wrapTabel.className = 'table-wrap';
-  wrapTabel.style.marginTop = '18px';
-  wrapTabel.innerHTML = '<strong style="font-size:14px;">Daftar Karyawan, Mode Lokasi & Status Wajah</strong><table><thead><tr><th>ID</th><th>Nama</th><th>Mode Lokasi</th><th>Koordinat Target</th><th>Wajah</th><th>Aksi</th></tr></thead><tbody id="tabel-kelola-user"><tr><td colspan="6">Memuat...</td></tr></tbody></table>';
-    wadah.appendChild(wrapTabel);
+function el(tag, props, children) {
+  const node = document.createElement(tag);
+  if (props) {
+    Object.keys(props).forEach(k => {
+      if (k === 'className') node.className = props[k];
+      else if (k === 'innerText') node.innerText = props[k];
+      else if (k === 'onclick') node.onclick = props[k];
+      else if (k === 'onchange') node.onchange = props[k];
+      else node.setAttribute(k, props[k]);
+    });
+  }
+  if (children) children.forEach(c => { if (c) node.appendChild(c); });
+  return node;
 }
 
+function buatInputGroup(labelText, inputProps) {
+  return el('div', { className: 'form-group' }, [
+    el('label', { innerText: labelText }),
+    el('input', inputProps)
+  ]);
+}
+
+function bangunUIAdmin() {
+  const mon = document.getElementById('admin-tab-monitor');
+  if (mon && mon.children.length === 0) {
+    const fBar = el('div', { className: 'filter-bar no-print' }, [
+      el('div', { className: 'filter-item' }, [el('label', { innerText: 'Tanggal' }), el('input', { type: 'date', id: 'admin-tgl' })]),
+      el('div', { className: 'filter-item' }, [el('label', { innerText: 'Karyawan' }), el('select', { id: 'admin-user' }, [el('option', { value: 'ALL', innerText: 'Semua Karyawan' })])]),
+      el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
+        el('button', { className: 'btn btn-primary btn-sm', innerText: 'Tampilkan', onclick: muatDataAdmin }),
+        el('button', { className: 'btn btn-warning btn-sm', id: 'btn-dl-png', innerText: 'Download Gambar (PNG)', onclick: downloadLaporanGambar }),
+el('button', { className: 'btn btn-dark btn-sm', innerText: 'Cetak / PDF', onclick: () => window.print() }),
+el('button', { className: 'btn btn-success btn-sm', innerText: 'Excel (CSV)', onclick: exportLaporanCSV })
+])
+]);
+mon.appendChild(fBar);
+mon.appendChild(el('div', { id: 'admin-status', className: 'alert alert-info no-print', innerText: 'Memuat data...' }));
+const repHeader = el('div', { className: 'report-header' }, [
+el('div', {}, [
+el('strong', { style: 'font-size:16px;color:#0d6efd;', innerText: 'LAPORAN ABSENSI & RUTE PERGERAKAN' }),
+el('div', { style: 'font-size:12px;color:#555;margin-top:2px;' }, [
+document.createTextNode('Tanggal: '), el('b', { id: 'rep-tgl', innerText: '-' }),
+document.createTextNode(' | Karyawan: '), el('b', { id: 'rep-karyawan', innerText: 'Semua Karyawan' })
+])
+]),
+el('div', { style: 'text-align:right;font-size:12px;' }, [
+el('div', {}, [document.createTextNode('Total Durasi Kerja: '), el('b', { id: 'rep-durasi', innerText: '0 Jam 0 Menit' })]),
+el('div', {}, [document.createTextNode('Total Jarak Rute: '), el('b', { id: 'rep-jarak', innerText: '0 km (0 Titik)' })])
+])
+]);
+const tblAbs = el('div', { className: 'table-wrap', style: 'margin-top:16px;' }, [
+el('strong', { style: 'font-size:13px;', innerText: 'A. Rekap Sesi Kehadiran:' }),
+el('table', {}, [
+el('thead', {}, [el('tr', {}, ['ID', 'Nama', 'Sesi', 'Masuk', 'Keluar', 'Durasi', 'Status'].map(h => el('th', { innerText: h })))]),
+el('tbody', { id: 'tabel-admin' }, [el('tr', {}, [el('td', { colspan: '7', innerText: 'Memuat...' })])])
+])
+]);
+const tblRute = el('div', { className: 'table-wrap', style: 'margin-top:16px;' }, [
+el('strong', { style: 'font-size:13px;', innerText: 'B. Timeline Riwayat Perpindahan Lokasi (Tracking):' }),
+el('table', {}, [
+el('thead', {}, [el('tr', {}, [
+el('th', { innerText: 'Urutan' }), el('th', { innerText: 'Waktu' }), el('th', { innerText: 'ID / Nama' }),
+el('th', { innerText: 'Koordinat GPS' }), el('th', { innerText: 'Jarak Tempuh' }), el('th', { className: 'no-print', innerText: 'Peta' })
+])]),
+el('tbody', { id: 'tabel-timeline-rute' }, [el('tr', {}, [el('td', { colspan: '6', innerText: 'Memuat...' })])])
+])
+]);
+const area = el('div', { id: 'area-cetak-laporan' }, [
+repHeader,
+el('strong', { style: 'font-size:13px;', innerText: 'Peta Lokasi Absen (IN/OUT), Radius & Urutan Titik Rute:' }),
+el('div', { id: 'map-admin' }),
+tblAbs,
+tblRute
+]);
+mon.appendChild(area);
+}
+const wadah = document.getElementById('admin-tab-users');
+if (wadah && wadah.children.length === 0) {
+const boxTambah = el('div', { className: 'panel-box' }, [
+el('strong', { style: 'font-size:14px;display:block;margin-bottom:10px;', innerText: 'Tambah Karyawan Baru' }),
+buatInputGroup('User ID', { type: 'text', id: 'new-uid', placeholder: 'Contoh: MKT01' }),
+buatInputGroup('Nama Lengkap', { type: 'text', id: 'new-nama', placeholder: 'Contoh: Budi Marketing' }),
+buatInputGroup('Password', { type: 'text', id: 'new-pass', placeholder: 'Minimal 6 karakter' }),
+el('div', { className: 'row-2' }, [
+buatInputGroup('Latitude Target', { type: 'number', step: 'any', id: 'new-lat', value: '0' }),
+buatInputGroup('Longitude Target', { type: 'number', step: 'any', id: 'new-lng', value: '0' })
+]),
+buatInputGroup('Radius (Meter) - Isi 0 jika Mobile/Bebas', { type: 'number', id: 'new-radius', value: '0' }),
+el('button', { className: 'btn btn-outline btn-sm', style: 'margin-bottom:6px;', innerText: 'Isi GPS Lokasi Saya', onclick: () => isiGpsForm('new') }),
+el('button', { className: 'btn btn-success', innerText: 'Simpan Karyawan Baru', onclick: simpanKaryawanBaru })
+]);
+const boxEdit = el('div', { className: 'panel-box' }, [
+el('strong', { style: 'font-size:14px;display:block;margin-bottom:10px;', innerText: 'Atur / Ubah Radius Lokasi Karyawan' }),
+el('div', { className: 'form-group' }, [el('label', { innerText: 'Pilih Karyawan' }), el('select', { id: 'edit-loc-uid', onchange: pilihUserEditLokasi })]),
+el('div', { className: 'row-2' }, [
+buatInputGroup('Latitude Target', { type: 'number', step: 'any', id: 'edit-lat', value: '0' }),
+buatInputGroup('Longitude Target', { type: 'number', step: 'any', id: 'edit-lng', value: '0' })
+]),
+buatInputGroup('Radius (Meter) - Isi 0 jika Mobile/Bebas', { type: 'number', id: 'edit-radius', value: '0' }),
+el('div', { className: 'row-2', style: 'margin-bottom:6px;' }, [
+el('button', { className: 'btn btn-outline btn-sm', innerText: 'Ambil GPS Sekarang', onclick: () => isiGpsForm('edit') }),
+el('button', { className: 'btn btn-warning btn-sm', innerText: 'Set Bebas / Mobile (0m)', onclick: setModeBebas })
+]),
+el('button', { className: 'btn btn-primary', innerText: 'Update Lokasi Karyawan', onclick: simpanUpdateLokasiUser })
+]);
+wadah.appendChild(el('div', { className: 'grid-2' }, [boxTambah, boxEdit]));
+wadah.appendChild(el('div', { className: 'table-wrap', style: 'margin-top:18px;' }, [
+el('strong', { style: 'font-size:14px;', innerText: 'Daftar Karyawan, Mode Lokasi & Status Wajah' }),
+el('table', {}, [
+el('thead', {}, [el('tr', {}, ['ID', 'Nama', 'Mode Lokasi', 'Koordinat Target', 'Wajah', 'Aksi'].map(h => el('th', { innerText: h })))]),
+el('tbody', { id: 'tabel-kelola-user' }, [el('tr', {}, [el('td', { colspan: '6', innerText: 'Memuat...' })])])
+])
+]));
+}
+}
 async function callApi(payload) {
-  const response = await fetch(API_URL, {
-    method: 'POST',
-    redirect: 'follow',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  });
-  const text = await response.text();
-  try {
-    return JSON.parse(text);
-  } catch (e) {
-    throw new Error('Server mengirim HTML, bukan JSON. Cek versi deployment Code.gs.');
-  }
+const response = await fetch(API_URL, {
+method: 'POST',
+redirect: 'follow',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify(payload)
+});
+const text = await response.text();
+try {
+return JSON.parse(text);
+} catch (e) {
+throw new Error('Server mengirim HTML, bukan JSON. Cek versi deployment Code.gs.');
+}
 }
 function muatEngineAI() {
 return new Promise((resolve, reject) => {
@@ -278,6 +330,16 @@ js.src = CDN_LEAFLET + '/leaflet.js';
 js.onload = () => resolve();
 js.onerror = () => reject(new Error('Gagal memuat library peta Leaflet.'));
 document.head.appendChild(js);
+});
+}
+function muatEngineCanvas() {
+return new Promise((resolve, reject) => {
+if (typeof html2canvas !== 'undefined') return resolve();
+const s = document.createElement('script');
+s.src = CDN_CANVAS;
+s.onload = () => resolve();
+s.onerror = () => reject(new Error('Gagal memuat library export gambar.'));
+document.head.appendChild(s);
 });
 }
 async function loadFaceModels(statusElementId) {
@@ -616,25 +678,24 @@ setTimeout(() => leafletMap.invalidateSize(), 200);
 }
 }
 async function bukaHalamanAdmin() {
-bangunUIKelolaUser();
+bangunUIAdmin();
 document.getElementById('view-admin').classList.remove('hidden');
 const today = new Date().toISOString().split('T').at(0);
 document.getElementById('admin-tgl').value = today;
 await muatEnginePeta();
 if (!leafletMap && typeof L !== 'undefined') {
-leafletMap = L.map('map-admin').setView([-6.200000, 106.816666], 12);
+leafletMap = L.map('map-admin', { preferCanvas: true }).setView([-6.200000, 106.816666], 12);
 const tileUrl = ['https:/', '/tile.openstreetmap.', 'org/{z}/{x}/{y}.png'].join('');
-L.tileLayer(tileUrl, { attribution: '© OpenStreetMap' }).addTo(leafletMap);
+L.tileLayer(tileUrl, { attribution: '© OpenStreetMap', crossOrigin: true }).addTo(leafletMap);
 mapLayerGroup = L.layerGroup().addTo(leafletMap);
 }
 await muatDataAdmin();
 }
 async function muatDataAdmin() {
-bangunUIKelolaUser();
+bangunUIAdmin();
 const tgl = document.getElementById('admin-tgl').value;
 const filterUser = document.getElementById('admin-user').value;
 const statusBox = document.getElementById('admin-status');
-const summaryBox = document.getElementById('admin-summary');
 statusBox.className = 'alert alert-info';
 statusBox.innerText = 'Mengambil data absensi & koordinat...';
 const res = await callApi({ action: 'getDataAdmin', tanggal: tgl, filterUserId: filterUser });
@@ -644,6 +705,7 @@ statusBox.innerText = res.message;
 return;
 }
 lastAdminData = res;
+const userMap = {};
 const selectUser = document.getElementById('admin-user');
 const currentSelected = selectUser.value;
 selectUser.innerHTML = '';
@@ -658,6 +720,7 @@ const tbodyUser = document.getElementById('tabel-kelola-user');
 tbodyUser.innerHTML = '';
 if (res.users) {
 res.users.forEach(u => {
+userMap[u.userId] = u.nama;
 const opt = document.createElement('option');
 opt.value = u.userId;
 opt.innerText = u.userId + ' - ' + u.nama;
@@ -699,6 +762,8 @@ selectUser.value = currentSelected || 'ALL';
 if (currentEditUser) editSelect.value = currentEditUser;
 pilihUserEditLokasi();
 }
+document.getElementById('rep-tgl').innerText = res.tanggal;
+document.getElementById('rep-karyawan').innerText = filterUser === 'ALL' ? 'Semua Karyawan' : (filterUser + ' - ' + (userMap[filterUser] || ''));
 const tbody = document.getElementById('tabel-admin');
 tbody.innerHTML = '';
 let totalMenitSemua = 0;
@@ -709,7 +774,6 @@ td.colSpan = 7;
 td.innerText = 'Tidak ada data absensi pada tanggal ini';
 tr.appendChild(td);
 tbody.appendChild(tr);
-summaryBox.classList.add('hidden');
 } else {
 res.absensi.forEach(a => {
 totalMenitSemua += (a.durasiMenit || 0);
@@ -721,9 +785,55 @@ tr.appendChild(td);
 });
 tbody.appendChild(tr);
 });
-summaryBox.classList.remove('hidden');
-summaryBox.innerText = 'Total Akumulasi Durasi Kerja: ' + Math.floor(totalMenitSemua / 60) + ' Jam ' + (totalMenitSemua % 60) + ' Menit';
 }
+document.getElementById('rep-durasi').innerText = Math.floor(totalMenitSemua / 60) + ' Jam ' + (totalMenitSemua % 60) + ' Menit';
+const tbodyTimeline = document.getElementById('tabel-timeline-rute');
+tbodyTimeline.innerHTML = '';
+let totalJarakMeter = 0;
+const lastCoordByUser = {};
+if (!res.tracking || res.tracking.length === 0) {
+const tr = document.createElement('tr');
+const td = document.createElement('td');
+td.colSpan = 6;
+td.innerText = 'Belum ada catatan pergerakan pada tanggal ini';
+tr.appendChild(td);
+tbodyTimeline.appendChild(tr);
+} else {
+res.tracking.forEach((t, idx) => {
+let jarakStepText = 'Titik Awal';
+if (lastCoordByUser[t.userId]) {
+const prev = lastCoordByUser[t.userId];
+const d = hitungJarakMeter(prev.lat, prev.lng, t.lat, t.lng);
+totalJarakMeter += d;
+jarakStepText = d >= 1000 ? ('+' + (d / 1000).toFixed(2) + ' km') : ('+' + d + ' m');
+}
+lastCoordByUser[t.userId] = { lat: t.lat, lng: t.lng };
+const tr = document.createElement('tr');
+const namaUser = userMap[t.userId] ? (t.userId + ' - ' + userMap[t.userId]) : t.userId;
+[
+'Titik #' + (idx + 1),
+t.waktu,
+namaUser,
+t.lat.toFixed(5) + ', ' + t.lng.toFixed(5),
+jarakStepText
+].forEach(val => {
+const td = document.createElement('td');
+td.innerText = val;
+tr.appendChild(td);
+});
+const tdLink = document.createElement('td');
+tdLink.className = 'no-print';
+const aMap = document.createElement('a');
+aMap.href = ['https:/', '/maps.google.', 'com/?q=' + t.lat + ',' + t.lng].join('');
+aMap.target = '_blank';
+aMap.innerText = 'Buka Maps';
+tdLink.appendChild(aMap);
+tr.appendChild(tdLink);
+tbodyTimeline.appendChild(tr);
+});
+}
+const totalKmText = (totalJarakMeter / 1000).toFixed(2) + ' km (' + (res.tracking ? res.tracking.length : 0) + ' Titik)';
+document.getElementById('rep-jarak').innerText = totalKmText;
 if (leafletMap && mapLayerGroup) {
 setTimeout(() => leafletMap.invalidateSize(), 200);
 mapLayerGroup.clearLayers();
@@ -746,24 +856,36 @@ res.absensi.forEach(a => {
 if (a.latMasuk && a.lngMasuk) {
 const ptIn = [Number(a.latMasuk), Number(a.lngMasuk)];
 bounds.push(ptIn);
-L.circleMarker(ptIn, { color: 'green', radius: 8, fillOpacity: 0.8 })
+L.circleMarker(ptIn, { color: 'green', radius: 9, fillOpacity: 0.85 })
+.bindTooltip('IN ' + a.jamMasuk.slice(0, 5) + ' (' + a.nama + ')', { permanent: true, direction: 'top' })
 .bindPopup(a.nama + ' - Check-In Sesi ' + a.sesiKe + ' (' + a.jamMasuk + ')')
 .addTo(mapLayerGroup);
 }
 if (a.latKeluar && a.lngKeluar) {
 const ptOut = [Number(a.latKeluar), Number(a.lngKeluar)];
 bounds.push(ptOut);
-L.circleMarker(ptOut, { color: 'red', radius: 8, fillOpacity: 0.8 })
+L.circleMarker(ptOut, { color: 'red', radius: 9, fillOpacity: 0.85 })
+.bindTooltip('OUT ' + a.jamKeluar.slice(0, 5) + ' (' + a.nama + ')', { permanent: true, direction: 'bottom' })
 .bindPopup(a.nama + ' - Check-Out Sesi ' + a.sesiKe + ' (' + a.jamKeluar + ')')
 .addTo(mapLayerGroup);
 }
 });
 const rutePerUser = {};
-res.tracking.forEach(t => {
+res.tracking.forEach((t, idx) => {
 if (t.lat && t.lng) {
 if (!rutePerUser[t.userId]) rutePerUser[t.userId] = new Array();
 rutePerUser[t.userId].push([t.lat, t.lng]);
 bounds.push([t.lat, t.lng]);
+const pinNode = el('div', { className: 'pin-nomor', innerText: String(idx + 1) });
+const numIcon = L.divIcon({
+className: '',
+html: pinNode.outerHTML,
+iconSize: new Array(22, 22),
+iconAnchor: new Array(11, 11)
+});
+L.marker([t.lat, t.lng], { icon: numIcon })
+.bindPopup('Titik #' + (idx + 1) + ' (' + t.waktu + ') - ' + (userMap[t.userId] || t.userId))
+.addTo(mapLayerGroup);
 }
 });
 Object.keys(rutePerUser).forEach(uid => {
@@ -773,11 +895,36 @@ L.polyline(coords, { color: '#0d6efd', weight: 4 }).addTo(mapLayerGroup);
 }
 });
 if (bounds.length > 0) {
-leafletMap.fitBounds(bounds, { padding: new Array(40, 40) });
+leafletMap.fitBounds(bounds, { padding: new Array(45, 45) });
 }
 }
 statusBox.className = 'alert alert-success';
-statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' sesi absensi pada tanggal ' + res.tanggal + '.';
+statusBox.innerText = 'Menampilkan ' + res.absensi.length + ' sesi absensi & ' + (res.tracking ? res.tracking.length : 0) + ' titik rute pada tanggal ' + res.tanggal + '.';
+}
+async function downloadLaporanGambar() {
+const btn = document.getElementById('btn-dl-png');
+const area = document.getElementById('area-cetak-laporan');
+const tgl = document.getElementById('admin-tgl').value;
+btn.disabled = true;
+btn.innerText = 'Membuat Gambar...';
+try {
+await muatEngineCanvas();
+const canvas = await html2canvas(area, {
+useCORS: true,
+allowTaint: false,
+scale: 2,
+backgroundColor: '#ffffff'
+});
+const link = document.createElement('a');
+link.download = 'Laporan_Rute_Absensi_' + tgl + '.png';
+link.href = canvas.toDataURL('image/png');
+link.click();
+} catch (err) {
+alert('Gagal membuat gambar PNG: ' + err.message + '. Gunakan tombol Cetak / PDF sebagai alternatif.');
+} finally {
+btn.disabled = false;
+btn.innerText = 'Download Gambar (PNG)';
+}
 }
 function pilihUserEditLokasi() {
 if (!lastAdminData || !lastAdminData.users) return;
@@ -873,7 +1020,6 @@ document.getElementById('view-admin').classList.add('hidden');
 document.getElementById('view-login').classList.remove('hidden');
 document.getElementById('login-pass').value = '';
 }
-
 </script>
 </body>
 </html>
