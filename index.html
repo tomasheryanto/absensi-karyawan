@@ -294,14 +294,15 @@ btn.innerText = 'CHECK-IN (Sesi ke-' + res.sesiBerikutnya + ')';
 btn.className = 'btn btn-warning';
 btn.innerText = 'CHECK-OUT (Sesi ke-' + res.sesiBerikutnya + ')';
 }
-const tbody = document.getElementById('tabel-riwayat');
-if (res.riwayat.length === 0) {
-tbody.innerHTML = 'Belum ada absensi hari ini';
-} else {
-tbody.innerHTML = res.riwayat.map(r =>
-'Sesi ' + r.sesiKe + '' + r.jamMasuk + '' + r.jamKeluar + ''
-).join('');
-}
+    const tbody = document.getElementById('tabel-riwayat');
+    if (res.riwayat.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3">Belum ada absensi hari ini</td></tr>';
+    } else {
+      tbody.innerHTML = res.riwayat.map(r => 
+        '<tr><td>Sesi ' + r.sesiKe + '</td><td>' + r.jamMasuk + '</td><td>' + r.jamKeluar + '</td></tr>'
+      ).join('');
+    }
+
 }
 }
 function hitungEAR(eye) {
