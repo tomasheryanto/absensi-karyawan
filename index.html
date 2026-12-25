@@ -4,14 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Absensi Pintar</title>
-   <script>
-    (function() {
-      var s = document.createElement('script');
-      s.src = 'https://' + 'cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js';
-      document.head.appendChild(s);
-    })();
-  </script>
-
+  <!-- Langsung memanggil file face-api.js lokal di repository Anda -->
+  <script src="./face-api.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; color: #333; }
@@ -99,33 +93,29 @@
 
   async function loadFaceModels() {
     if (modelsLoaded) return;
-    // Tunggu sebentar jika script face-api masih dimuat
-    let retries = 0;
-    while (typeof faceapi === 'undefined' && retries < 20) {
-      await new Promise(r => setTimeout(r, 300));
-      retries++;
-    }
+    const statusBox = document.getElementById('model-status');
+
     if (typeof faceapi === 'undefined') {
-      document.getElementById('model-status').className = 'alert alert-danger';
-      document.getElementById('model-status').innerText = 'Gagal memuat library AI. Periksa koneksi internet.';
+      statusBox.className = 'alert alert-danger';
+      statusBox.innerText = 'File face-api.js tidak ditemukan di repository GitHub.';
       return;
     }
 
-        const MODEL_URL = 'https://' + 'cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
-
+    const MODEL_URL = 'https://' + 'cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
     try {
+      statusBox.innerText = 'Mengunduh model AI wajah...';
       await Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
         faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
       ]);
       modelsLoaded = true;
-      document.getElementById('model-status').className = 'alert alert-success';
-      document.getElementById('model-status').innerText = 'AI Siap! Posisikan wajah di tengah kamera.';
+      statusBox.className = 'alert alert-success';
+      statusBox.innerText = 'AI Siap! Posisikan wajah di tengah kamera.';
       document.getElementById('btn-capture-face').disabled = false;
     } catch (err) {
-      document.getElementById('model-status').className = 'alert alert-danger';
-      document.getElementById('model-status').innerText = 'Gagal memuat model AI: ' + err;
+      statusBox.className = 'alert alert-danger';
+      statusBox.innerText = 'Gagal memuat model AI: ' + err.message;
     }
   }
 
