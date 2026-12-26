@@ -320,74 +320,106 @@ if (inputNode) inputNode.focus();
 });
 }
 function tampilModalCheckoutVisit(namaTujuan) {
-return new Promise(resolve => {
-const overlay = el('div', { className: 'modal-backdrop' });
-const card = el('div', { className: 'modal-card' });
-card.appendChild(el('div', { className: 'modal-title', innerText: 'Laporan Hasil Kunjungan (Check-Out)' }));
-card.appendChild(el('div', { className: 'modal-body', innerText: 'Isi ringkasan hasil pertemuan di ' + namaTujuan + ' dan lampirkan foto dokumentasi (opsional):' }));
-const txtNotulen = el('textarea', { rows: '3', placeholder: 'Contoh: Presentasi produk selesai, klien minta penawaran harga besok...', style: 'margin-bottom:10px;' });
-const lblFoto = el('label', { innerText: 'Foto Dokumentasi Pertemuan / Lokasi:' });
-let selectedFile = null;
-const infoFile = el('div', { style: 'font-size:11px;color:#0f5132;margin:6px 0 12px 0;font-weight:bold;', innerText: 'Belum ada foto dipilih (opsional)' });
-const inpKamera = el('input', { type: 'file', accept: 'image/*', capture: 'environment', className: 'hidden' });
-const inpGaleri = el('input', { type: 'file', accept: 'image/*', className: 'hidden' });
-const onFilePicked = e => {
-const f = e.target.files && e.target.files.at(0) ? e.target.files.at(0) : null;
-if (f) {
-selectedFile = f;
-infoFile.innerText = 'Terpilih: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+  return new Promise(resolve => {
+    const overlay = el('div', { className: 'modal-backdrop' });
+    const card = el('div', { className: 'modal-card' });
+    card.appendChild(el('div', { className: 'modal-title', innerText: 'Laporan Hasil Kunjungan (Check-Out)' }));
+    card.appendChild(el('div', { className: 'modal-body', innerText: 'Isi ringkasan hasil pertemuan di ' + namaTujuan + ' dan lampirkan foto dokumentasi (opsional):' }));
+
+    const txtNotulen = el('textarea', { rows: '3', placeholder: 'Contoh: Presentasi produk selesai, klien minta penawaran harga besok...', style: 'margin-bottom:10px;' });
+    const lblFoto = el('label', { innerText: 'Foto Dokumentasi Pertemuan / Lokasi:' });
+
+    let siapKirimBase64 = '';
+    let sedangBacaFoto = false;
+
+    const infoFile = el('div', { style: 'font-size:11px;color:#0f5132;margin:6px 0 6px 0;font-weight:bold;', innerText: 'Belum ada foto dipilih (opsional)' });
+    const previewImg = el('img', { style: 'max-height:110px;border-radius:8px;margin-bottom:8px;display:none;border:1px solid #cbd5e1;' });
+
+    const inpKamera = el('input', { type: 'file', accept: 'image/*', capture: 'environment', style: 'position:fixed;left:-9999px;opacity:0;' });
+    const inpGaleri = el('input', { type: 'file', accept: 'image/*', style: 'position:fixed;left:-9999px;opacity:0;' });
+
+    const onFilePicked = async (e) => {
+      const files = e.target.files;
+      const f = (files && files.length > 0) ? files[0] : null;
+      if (!f) {
+        infoFile.style.color = '#dc3545';
+        infoFile.innerText = 'Gagal menangkap file dari HP. Coba pilih ulang!';
+        return;
+      }
+      sedangBacaFoto = true;
+      infoFile.style.color = '#0d6efd';
+      infoFile.innerText = 'Memproses foto: ' + f.name + '...';
+      try {
+        const b64 = await kompresFotoFile(f);
+        if (b64 && b64.startsWith('data:image')) {
+          siapKirimBase64 = b64;
+          previewImg.src = b64;
+          previewImg.style.display = 'block';
+          infoFile.style.color = '#0f5132';
+          infoFile.innerText = 'Foto Siap Diunggah: ' + f.name + ' (' + Math.round(b64.length / 1024) + ' KB)';
+        } else {
+          siapKirimBase64 = '';
+          infoFile.style.color = '#dc3545';
+          infoFile.innerText = 'Format gambar tidak didukung (' + b64 + '). Gunakan foto JPG/PNG!';
+        }
+      } catch (err) {
+        siapKirimBase64 = '';
+        infoFile.style.color = '#dc3545';
+        infoFile.innerText = 'Error baca foto: ' + err.message;
+      } finally {
+        sedangBacaFoto = false;
+      }
+    };
+    inpKamera.onchange = onFilePicked;
+    inpGaleri.onchange = onFilePicked;
+
+    const btnFotoRow = el('div', { className: 'row-2', style: 'margin-top:4px;' }, new Array(
+      el('button', { type: 'button', className: 'btn btn-primary btn-sm', innerText: '📷 Foto Langsung', onclick: () => inpKamera.click() }),
+      el('button', { type: 'button', className: 'btn btn-outline btn-sm', innerText: '📁 Pilih dari Galeri', onclick: () => inpGaleri.click() })
+    ));
+
+    card.appendChild(txtNotulen);
+    card.appendChild(lblFoto);
+    card.appendChild(inpKamera);
+    card.appendChild(inpGaleri);
+    card.appendChild(btnFotoRow);
+    card.appendChild(infoFile);
+    card.appendChild(previewImg);
+
+    const btnBatal = el('button', {
+      type: 'button',
+      className: 'btn btn-outline btn-sm',
+      innerText: 'Batal',
+      onclick: () => { document.body.removeChild(overlay); resolve(null); }
+    });
+
+    const btnSimpan = el('button', {
+      type: 'button',
+      className: 'btn btn-success btn-sm',
+      innerText: 'Simpan & Check-Out',
+      onclick: () => {
+        const catatan = txtNotulen.value.trim();
+        if (!catatan) {
+          txtNotulen.style.borderColor = '#dc3545';
+          txtNotulen.focus();
+          return;
+        }
+        if (sedangBacaFoto) {
+          infoFile.innerText = 'Tunggu sebentar, foto sedang dikompres...';
+          return;
+        }
+        document.body.removeChild(overlay);
+        resolve({ catatan, fotoBase64: siapKirimBase64 });
+      }
+    });
+
+    card.appendChild(el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' }, new Array(btnBatal, btnSimpan)));
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    txtNotulen.focus();
+  });
 }
-};
-inpKamera.onchange = onFilePicked;
-inpGaleri.onchange = onFilePicked;
-const btnFotoRow = el('div', { className: 'row-2', style: 'margin-top:4px;' }, new Array(
-el('button', { type: 'button', className: 'btn btn-primary btn-sm', innerText: '📷 Foto Langsung', onclick: () => inpKamera.click() }),
-el('button', { type: 'button', className: 'btn btn-outline btn-sm', innerText: '📁 Pilih dari Galeri', onclick: () => inpGaleri.click() })
-));
-card.appendChild(txtNotulen);
-card.appendChild(lblFoto);
-card.appendChild(inpKamera);
-card.appendChild(inpGaleri);
-card.appendChild(btnFotoRow);
-card.appendChild(infoFile);
-const btnBatal = el('button', {
-type: 'button',
-className: 'btn btn-outline btn-sm',
-innerText: 'Batal',
-onclick: () => { document.body.removeChild(overlay); resolve(null); }
-});
-const btnSimpan = el('button', {
-type: 'button',
-className: 'btn btn-success btn-sm',
-innerText: 'Simpan & Check-Out',
-onclick: async () => {
-const catatan = txtNotulen.value.trim();
-if (!catatan) {
-txtNotulen.style.borderColor = '#dc3545';
-txtNotulen.focus();
-return;
-}
-btnSimpan.disabled = true;
-btnBatal.disabled = true;
-btnSimpan.innerText = 'Memproses...';
-let fotoBase64 = '';
-if (selectedFile) {
-try {
-fotoBase64 = await kompresFotoFile(selectedFile);
-} catch (e) {
-fotoBase64 = '';
-}
-}
-document.body.removeChild(overlay);
-resolve({ catatan, fotoBase64 });
-}
-});
-card.appendChild(el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' }, new Array(btnBatal, btnSimpan)));
-overlay.appendChild(card);
-document.body.appendChild(overlay);
-txtNotulen.focus();
-});
-}
+
 function bangunUIUserTabs() {
 const planTab = document.getElementById('user-tab-plan');
 if (planTab && planTab.children.length === 0) {
