@@ -340,7 +340,7 @@ function tampilModalCheckoutVisit(namaTujuan) {
 
     const onFilePicked = async (e) => {
       const files = e.target.files;
-      const f = (files && files.length > 0) ? files[0] : null;
+      const f = (files && files.length > 0) ? files.at(0) : null;
       if (!f) {
         infoFile.style.color = '#dc3545';
         infoFile.innerText = 'Gagal menangkap file dari HP. Coba pilih ulang!';
