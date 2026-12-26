@@ -97,6 +97,7 @@
     .bell-item { border: 1px solid #fde68a; background: #fffbeb; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
     @keyframes pulseBell { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+
         .modal-card { background: #fff; width: 100%; max-width: 410px; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.22); animation: popIn 0.15s ease-out; }
     .modal-title { font-size: 16px; font-weight: bold; color: #0f172a; margin-bottom: 8px; }
     .modal-body { font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 14px; }
@@ -242,24 +243,19 @@ function buatInputGroup(labelText, inputProps) {
 function kompresFotoFile(file) {
   return new Promise((resolve, reject) => {
     if (!file) return resolve('');
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const maxW = 900;
-        const scale = img.width > maxW ? (maxW / img.width) : 1;
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.72));
-      };
-      img.onerror = () => reject(new Error('Gagal membaca gambar'));
-      img.src = e.target.result;
+    const u = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(u);
+      const c = document.createElement('canvas');
+      const s = img.width > 800 ? (800 / img.width) : 1;
+      c.width = Math.round(img.width * s);
+      c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', 0.7));
     };
-    reader.onerror = () => reject(new Error('Gagal membuka file'));
-    reader.readAsDataURL(file);
+    img.onerror = () => { URL.revokeObjectURL(u); reject(new Error('Gagal membaca gambar')); };
+    img.src = u;
   });
 }
 
@@ -296,9 +292,9 @@ function tampilModal(opsi) {
       card.appendChild(inputNode);
     }
 
-const btnRow = el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' });
-if (opsi.tipe === 'confirm' || opsi.tipe === 'prompt') {
-btnRow.appendChild(el('button', {
+    const btnRow = el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' });
+    if (opsi.tipe === 'confirm' || opsi.tipe === 'prompt') {
+      btnRow.appendChild(el('button', {
 className: 'btn btn-outline btn-sm',
 innerText: 'Batal',
 onclick: () => { document.body.removeChild(overlay); resolve(opsi.tipe === 'prompt' ? null : false); }
@@ -329,8 +325,8 @@ const txtNotulen = el('textarea', { rows: '3', placeholder: 'Contoh: Presentasi 
 const lblFoto = el('label', { innerText: 'Foto Dokumentasi Pertemuan / Lokasi:' });
 let selectedFile = null;
 const infoFile = el('div', { style: 'font-size:11px;color:#0f5132;margin:6px 0 12px 0;font-weight:bold;', innerText: 'Belum ada foto dipilih (opsional)' });
-const inpKamera = el('input', { type: 'file', accept: 'image/*', capture: 'environment', className: 'hidden' });
-const inpGaleri = el('input', { type: 'file', accept: 'image/*', className: 'hidden' });
+const inpKamera = el('input', { type: 'file', accept: 'image/', capture: 'environment', className: 'hidden' });
+const inpGaleri = el('input', { type: 'file', accept: 'image/', className: 'hidden' });
 const onFilePicked = e => {
 const f = e.target.files && e.target.files.at(0) ? e.target.files.at(0) : null;
 if (f) {
@@ -373,10 +369,7 @@ btnSimpan.innerText = 'Memproses...';
 let fotoBase64 = '';
 if (selectedFile) {
 try {
-fotoBase64 = await Promise.race([
-kompresFotoFile(selectedFile),
-new Promise(res => setTimeout(() => res(''), 5000))
-]);
+fotoBase64 = await kompresFotoFile(selectedFile);
 } catch (e) {
 fotoBase64 = '';
 }
@@ -448,8 +441,8 @@ el('option', { value: 'Parkir', innerText: 'Parkir' }),
 el('option', { value: 'Tol', innerText: 'E-Toll / Jalan Tol' }),
 el('option', { value: 'Lainnya', innerText: 'Biaya Operasional Lainnya' })
 ]);
-const inpRmbCam = el('input', { type: 'file', id: 'rmb-foto-cam', accept: 'image/*', capture: 'environment', className: 'hidden' });
-const inpRmbGal = el('input', { type: 'file', id: 'rmb-foto-gal', accept: 'image/*', className: 'hidden' });
+const inpRmbCam = el('input', { type: 'file', id: 'rmb-foto-cam', accept: 'image/', capture: 'environment', className: 'hidden' });
+const inpRmbGal = el('input', { type: 'file', id: 'rmb-foto-gal', accept: 'image/', className: 'hidden' });
 const onPickRmb = e => {
 const f = e.target.files && e.target.files.at(0) ? e.target.files.at(0) : null;
 if (f) {
@@ -690,7 +683,7 @@ el('tbody', { id: 'tabel-kelola-user' }, [el('tr', {}, [el('td', { colspan: '7',
 ]));
 }
 }
-  function renderGridKalender(targetContainer, bulanStr, recordsList, plansList, izinsList, showUserPrefix, onClickDateFn) {
+ function renderGridKalender(targetContainer, bulanStr, recordsList, plansList, izinsList, showUserPrefix, onClickDateFn) {
   targetContainer.innerHTML = '';
   const byDate = {};
   const planByDate = {};
@@ -978,10 +971,7 @@ return;
 const btn = document.getElementById('btn-kirim-rmb');
 btn.disabled = true; btn.innerText = 'Mengompres & Mengunggah Struk...';
 try {
-const fotoBase64 = await Promise.race([
-kompresFotoFile(rmbPickedFile),
-new Promise(res => setTimeout(() => res(''), 5000))
-]);
+const fotoBase64 = await kompresFotoFile(rmbPickedFile);
 const res = await callApi({
 action: 'ajukanReimburse',
 userId: currentUser.userId,
@@ -1697,8 +1687,7 @@ el('button', { className: 'btn btn-success btn-xs', innerText: 'Approve', onclic
 el('button', { className: 'btn btn-danger btn-xs', innerText: 'Reject', onclick: () => { toggleDropdownLonceng(); prosesApprovalIzinAdmin(iz.izinId, 'TOLAK'); } })
 ])
 ]);
-listEl.appendChild(itemBox
-);
+listEl.appendChild(itemBox);
 });
 delList.forEach(pd => {
 const itemBox = el('div', { className: 'bell-item' }, [
