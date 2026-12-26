@@ -63,7 +63,7 @@
     .kpi-val { font-size: 15px; font-weight: bold; color: #0f172a; margin-top: 2px; }
     .panel-box { border: 1px solid #dee2e6; border-radius: 10px; padding: 12px; background: #fafafa; margin-bottom: 10px; }
     .row-2 { display: flex; gap: 8px; }
-    .row-2 > div { flex: 1; }
+    .row-2 > div, .row-2 > button { flex: 1; }
     #area-cetak-laporan { background: #fff; padding: 14px; border-radius: 10px; border: 1px solid #e2e8f0; }
     .report-header { border-bottom: 2px solid #0d6efd; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .pin-nomor { background: #1a73e8; color: #fff; border: 2px solid #fff; border-radius: 50%; width: 22px; height: 22px; line-height: 18px; text-align: center; font-size: 11px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
@@ -97,7 +97,7 @@
     .bell-item { border: 1px solid #fde68a; background: #fffbeb; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
     @keyframes pulseBell { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
-    .modal-card { background: #fff; width: 100%; max-width: 410px; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.22); animation: popIn 0.15s ease-out; }
+        .modal-card { background: #fff; width: 100%; max-width: 410px; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.22); animation: popIn 0.15s ease-out; }
     .modal-title { font-size: 16px; font-weight: bold; color: #0f172a; margin-bottom: 8px; }
     .modal-body { font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 14px; }
     @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -218,7 +218,7 @@ const CDN_CANVAS = ['https:/', '/cdn.jsdelivr.', 'net/npm/html2canvas@1.4.1/dist
 let currentUser = null, modelsLoaded = false, videoStream = null, scanInterval = null, trackingInterval = null, autoRefreshInterval = null;
 let statusAbsen = null, currentCoords = { lat: null, lng: null }, isLocationValid = false, isBlinkDetected = false, isFaceMatched = false;
 let leafletMap = null, mapLayerGroup = null, planPickerMap = null, planPickerMarker = null, planPickerCircle = null;
-let savedPlacesList = [], lastAdminData = null, lastRekapData = null, isRefreshingAuto = false, prevPendingCount = 0;
+let savedPlacesList = [], lastAdminData = null, lastRekapData = null, isRefreshingAuto = false, prevPendingCount = 0, rmbPickedFile = null;
 
 function el(tag, props, children) {
   const node = document.createElement(tag);
@@ -289,11 +289,13 @@ function tampilModal(opsi) {
     const card = el('div', { className: 'modal-card' });
     card.appendChild(el('div', { className: 'modal-title', innerText: opsi.judul || 'Informasi Sistem' }));
     card.appendChild(el('div', { className: 'modal-body', innerText: opsi.pesan || '' }));
-let inputNode = null;
-if (opsi.tipe === 'prompt') {
-inputNode = el('input', { type: 'text', placeholder: opsi.placeholder || 'Ketik di sini...', style: 'margin-bottom:14px;' });
-card.appendChild(inputNode);
-}
+
+    let inputNode = null;
+    if (opsi.tipe === 'prompt') {
+      inputNode = el('input', { type: 'text', placeholder: opsi.placeholder || 'Ketik di sini...', style: 'margin-bottom:14px;' });
+      card.appendChild(inputNode);
+    }
+
 const btnRow = el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' });
 if (opsi.tipe === 'confirm' || opsi.tipe === 'prompt') {
 btnRow.appendChild(el('button', {
@@ -325,17 +327,37 @@ card.appendChild(el('div', { className: 'modal-title', innerText: 'Laporan Hasil
 card.appendChild(el('div', { className: 'modal-body', innerText: 'Isi ringkasan hasil pertemuan di ' + namaTujuan + ' dan lampirkan foto dokumentasi (opsional):' }));
 const txtNotulen = el('textarea', { rows: '3', placeholder: 'Contoh: Presentasi produk selesai, klien minta penawaran harga besok...', style: 'margin-bottom:10px;' });
 const lblFoto = el('label', { innerText: 'Foto Dokumentasi Pertemuan / Lokasi:' });
-const inpFoto = el('input', { type: 'file', accept: 'image/*', capture: 'environment', style: 'margin-bottom:14px;' });
+let selectedFile = null;
+const infoFile = el('div', { style: 'font-size:11px;color:#0f5132;margin:6px 0 12px 0;font-weight:bold;', innerText: 'Belum ada foto dipilih (opsional)' });
+const inpKamera = el('input', { type: 'file', accept: 'image/*', capture: 'environment', className: 'hidden' });
+const inpGaleri = el('input', { type: 'file', accept: 'image/*', className: 'hidden' });
+const onFilePicked = e => {
+const f = e.target.files && e.target.files.at(0) ? e.target.files.at(0) : null;
+if (f) {
+selectedFile = f;
+infoFile.innerText = 'Terpilih: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+}
+};
+inpKamera.onchange = onFilePicked;
+inpGaleri.onchange = onFilePicked;
+const btnFotoRow = el('div', { className: 'row-2', style: 'margin-top:4px;' }, [
+el('button', { type: 'button', className: 'btn btn-primary btn-sm', innerText: '📷 Foto Langsung', onclick: () => inpKamera.click() }),
+el('button', { type: 'button', className: 'btn btn-outline btn-sm', innerText: '📁 Pilih dari Galeri', onclick: () => inpGaleri.click() })
+]);
 card.appendChild(txtNotulen);
 card.appendChild(lblFoto);
-card.appendChild(inpFoto);
-const btnRow = el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' }, [
-el('button', {
+card.appendChild(inpKamera);
+card.appendChild(inpGaleri);
+card.appendChild(btnFotoRow);
+card.appendChild(infoFile);
+const btnBatal = el('button', {
+type: 'button',
 className: 'btn btn-outline btn-sm',
 innerText: 'Batal',
 onclick: () => { document.body.removeChild(overlay); resolve(null); }
-}),
-el('button', {
+});
+const btnSimpan = el('button', {
+type: 'button',
 className: 'btn btn-success btn-sm',
 innerText: 'Simpan & Check-Out',
 onclick: async () => {
@@ -345,17 +367,25 @@ txtNotulen.style.borderColor = '#dc3545';
 txtNotulen.focus();
 return;
 }
-const file = inpFoto.files && inpFoto.files.at(0) ? inpFoto.files.at(0) : null;
+btnSimpan.disabled = true;
+btnBatal.disabled = true;
+btnSimpan.innerText = 'Memproses...';
 let fotoBase64 = '';
-if (file) {
-try { fotoBase64 = await kompresFotoFile(file); } catch (e) {}
+if (selectedFile) {
+try {
+fotoBase64 = await Promise.race([
+kompresFotoFile(selectedFile),
+new Promise(res => setTimeout(() => res(''), 5000))
+]);
+} catch (e) {
+fotoBase64 = '';
+}
 }
 document.body.removeChild(overlay);
 resolve({ catatan, fotoBase64 });
 }
-})
-]);
-card.appendChild(btnRow);
+});
+card.appendChild(el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' }, [btnBatal, btnSimpan]));
 overlay.appendChild(card);
 document.body.appendChild(overlay);
 txtNotulen.focus();
@@ -418,6 +448,17 @@ el('option', { value: 'Parkir', innerText: 'Parkir' }),
 el('option', { value: 'Tol', innerText: 'E-Toll / Jalan Tol' }),
 el('option', { value: 'Lainnya', innerText: 'Biaya Operasional Lainnya' })
 ]);
+const inpRmbCam = el('input', { type: 'file', id: 'rmb-foto-cam', accept: 'image/*', capture: 'environment', className: 'hidden' });
+const inpRmbGal = el('input', { type: 'file', id: 'rmb-foto-gal', accept: 'image/*', className: 'hidden' });
+const onPickRmb = e => {
+const f = e.target.files && e.target.files.at(0) ? e.target.files.at(0) : null;
+if (f) {
+rmbPickedFile = f;
+document.getElementById('rmb-foto-lbl').innerText = 'Struk Terpilih: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+}
+};
+inpRmbCam.onchange = onPickRmb;
+inpRmbGal.onchange = onPickRmb;
 const boxRmbForm = el('div', { className: 'panel-box' }, [
 el('strong', { style: 'font-size:14px;display:block;margin-bottom:10px;', innerText: 'Formulir Klaim Reimbursement (Upload Bukti Struk)' }),
 el('div', { className: 'row-2' }, [
@@ -426,8 +467,17 @@ el('div', { className: 'form-group' }, [el('label', { innerText: 'Kategori Biaya
 ]),
 buatInputGroup('Nominal (Rp)', { type: 'number', id: 'rmb-nominal', placeholder: 'Contoh: 50000' }),
 buatInputGroup('Keterangan / Rute', { type: 'text', id: 'rmb-ket', placeholder: 'Contoh: Bensin pertalite visit Cilandak' }),
-buatInputGroup('Foto Bukti Struk (Wajib)', { type: 'file', id: 'rmb-foto', accept: 'image/*' }),
-el('button', { id: 'btn-kirim-rmb', className: 'btn btn-primary', innerText: 'Kirim Klaim & Struk ke Admin', onclick: kirimPengajuanReimburse })
+el('div', { className: 'form-group' }, [
+el('label', { innerText: 'Foto Bukti Struk (Wajib)' }),
+inpRmbCam,
+inpRmbGal,
+el('div', { className: 'row-2' }, [
+el('button', { type: 'button', className: 'btn btn-primary btn-sm', innerText: '📷 Foto Langsung Struk', onclick: () => inpRmbCam.click() }),
+el('button', { type: 'button', className: 'btn btn-outline btn-sm', innerText: '📁 Pilih dari Galeri', onclick: () => inpRmbGal.click() })
+]),
+el('div', { id: 'rmb-foto-lbl', style: 'font-size:11px;color:#0f5132;margin-top:5px;font-weight:bold;', innerText: 'Belum ada foto struk dipilih' })
+]),
+el('button', { id: 'btn-kirim-rmb', className: 'btn btn-success', innerText: 'Kirim Klaim & Struk ke Admin', onclick: kirimPengajuanReimburse })
 ]);
 const boxRmbList = el('div', { className: 'panel-box', style: 'background:#fff;' }, [
 el('strong', { style: 'font-size:13px;', innerText: 'Riwayat Pengajuan Reimbursement Saya:' }),
@@ -921,16 +971,17 @@ const tanggal = document.getElementById('rmb-tgl').value;
 const kategori = document.getElementById('rmb-kategori').value;
 const nominal = Number(document.getElementById('rmb-nominal').value);
 const keterangan = document.getElementById('rmb-ket').value.trim();
-const inpFoto = document.getElementById('rmb-foto');
-const file = inpFoto.files && inpFoto.files.at(0) ? inpFoto.files.at(0) : null;
-if (!tanggal || !nominal || nominal <= 0 || !keterangan || !file) {
-await tampilModal({ judul: 'Data Belum Lengkap', pesan: 'Lengkapi Tanggal, Nominal, Keterangan, dan wajib unggah Foto Bukti Struk!' });
+if (!tanggal || !nominal || nominal <= 0 || !keterangan || !rmbPickedFile) {
+await tampilModal({ judul: 'Data Belum Lengkap', pesan: 'Lengkapi Tanggal, Nominal, Keterangan, dan pilih/foto Bukti Struk!' });
 return;
 }
 const btn = document.getElementById('btn-kirim-rmb');
 btn.disabled = true; btn.innerText = 'Mengompres & Mengunggah Struk...';
 try {
-const fotoBase64 = await kompresFotoFile(file);
+const fotoBase64 = await Promise.race([
+kompresFotoFile(rmbPickedFile),
+new Promise(res => setTimeout(() => res(''), 5000))
+]);
 const res = await callApi({
 action: 'ajukanReimburse',
 userId: currentUser.userId,
@@ -944,7 +995,8 @@ fotoBase64
 if (res.status === 'success') {
 document.getElementById('rmb-nominal').value = '';
 document.getElementById('rmb-ket').value = '';
-inpFoto.value = '';
+rmbPickedFile = null;
+document.getElementById('rmb-foto-lbl').innerText = 'Belum ada foto struk dipilih';
 await muatDaftarReimburseUser(true);
 }
 await tampilModal({ judul: 'Reimbursement ' + kategori, pesan: res.message });
