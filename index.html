@@ -360,10 +360,10 @@ function tampilModalCheckoutVisit(namaTujuan) {
     };
 
     const infoFile = el('div', { style: 'font-size:11px;color:#0f5132;margin:6px 0 6px 0;font-weight:bold;', innerText: 'Belum ada foto diambil (opsional)' });
-    const previewImg = el('img', { style: 'width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-bottom:8px;display:none;border:1px solid #cbd5e1;' });
+    const previewImg = el('img', { style: 'width:100%;max-height:300px;object-fit:contain;background:#000;border-radius:8px;margin-bottom:8px;display:none;border:1px solid #cbd5e1;' });
 
     const camWrap = el('div', { style: 'display:none;margin-top:8px;background:#000;border-radius:8px;overflow:hidden;position:relative;' });
-    const vidModal = el('video', { autoplay: 'autoplay', muted: 'muted', playsinline: 'playsinline', style: 'width:100%;max-height:210px;object-fit:cover;display:block;' });
+    const vidModal = el('video', { autoplay: 'autoplay', muted: 'muted', playsinline: 'playsinline', style: 'width:100%;max-height:320px;object-fit:cover;display:block;' });
 
     const nyalakanStreamKamera = async (targetFacing) => {
       if (modalCamStream) {
@@ -376,7 +376,7 @@ function tampilModalCheckoutVisit(namaTujuan) {
       infoFile.innerText = 'Membuka kamera ' + (targetFacing === 'user' ? 'Depan (Selfie)' : 'Belakang') + '...';
       try {
         try {
-          modalCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: targetFacing } }, audio: false });
+          modalCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: targetFacing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
           modeKamera = targetFacing;
         } catch (errExact) {
           modalCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: targetFacing }, audio: false });
