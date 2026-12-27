@@ -341,28 +341,105 @@ function tampilModalCheckoutVisit(namaTujuan) {
     const overlay = el('div', { className: 'modal-backdrop' });
     const card = el('div', { className: 'modal-card' });
     card.appendChild(el('div', { className: 'modal-title', innerText: 'Laporan Hasil Kunjungan (Check-Out)' }));
-    card.appendChild(el('div', { className: 'modal-body', innerText: 'Isi ringkasan hasil pertemuan di ' + namaTujuan + ' dan lampirkan foto dokumentasi (opsional):' }));
+    card.appendChild(el('div', { className: 'modal-body', innerText: 'Isi ringkasan hasil pertemuan di ' + namaTujuan + ' dan ambil foto dokumentasi / selfie dengan tamu:' }));
 
     const txtNotulen = el('textarea', { rows: '3', placeholder: 'Contoh: Presentasi produk selesai, klien minta penawaran harga besok...', style: 'margin-bottom:10px;' });
-    const lblFoto = el('label', { innerText: 'Foto Dokumentasi Pertemuan / Lokasi:' });
+    const lblFoto = el('label', { innerText: 'Foto Dokumentasi Pertemuan / Selfie Tamu:' });
 
     let siapKirimBase64 = '';
     let sedangBacaFoto = false;
+    let modalCamStream = null;
+    let modeKamera = 'environment';
 
-    const infoFile = el('div', { style: 'font-size:11px;color:#0f5132;margin:6px 0 6px 0;font-weight:bold;', innerText: 'Belum ada foto dipilih (opsional)' });
-    const previewImg = el('img', { style: 'max-height:110px;border-radius:8px;margin-bottom:8px;display:none;border:1px solid #cbd5e1;' });
+    const tutupKameraModal = () => {
+      if (modalCamStream) {
+        modalCamStream.getTracks().forEach(t => t.stop());
+        modalCamStream = null;
+      }
+      camWrap.style.display = 'none';
+    };
 
-    const inpKamera = el('input', { type: 'file', accept: 'image/*', capture: 'environment', style: 'position:fixed;left:-9999px;opacity:0;' });
+    const infoFile = el('div', { style: 'font-size:11px;color:#0f5132;margin:6px 0 6px 0;font-weight:bold;', innerText: 'Belum ada foto diambil (opsional)' });
+    const previewImg = el('img', { style: 'width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-bottom:8px;display:none;border:1px solid #cbd5e1;' });
+
+    const camWrap = el('div', { style: 'display:none;margin-top:8px;background:#000;border-radius:8px;overflow:hidden;position:relative;' });
+    const vidModal = el('video', { autoplay: 'autoplay', muted: 'muted', playsinline: 'playsinline', style: 'width:100%;max-height:210px;object-fit:cover;display:block;' });
+
+    const nyalakanStreamKamera = async (targetFacing) => {
+      if (modalCamStream) {
+        modalCamStream.getTracks().forEach(t => t.stop());
+        modalCamStream = null;
+      }
+      previewImg.style.display = 'none';
+      camWrap.style.display = 'block';
+      infoFile.style.color = '#0d6efd';
+      infoFile.innerText = 'Membuka kamera ' + (targetFacing === 'user' ? 'Depan (Selfie)' : 'Belakang') + '...';
+      try {
+        try {
+          modalCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: targetFacing } }, audio: false });
+          modeKamera = targetFacing;
+        } catch (errExact) {
+          modalCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: targetFacing }, audio: false });
+          modeKamera = targetFacing;
+        }
+        vidModal.srcObject = modalCamStream;
+        vidModal.style.transform = (modeKamera === 'user') ? 'scaleX(-1)' : 'none';
+        infoFile.innerText = 'Mode: Kamera ' + (modeKamera === 'user' ? 'Depan (Selfie)' : 'Belakang') + ' — Tekan Jepret!';
+      } catch (err) {
+        camWrap.style.display = 'none';
+        infoFile.style.color = '#dc3545';
+        infoFile.innerText = 'Kamera gagal dibuka: ' + err.message + '. Gunakan Pilih dari Galeri.';
+      }
+    };
+
+    const btnBalikKamera = el('button', {
+      type: 'button',
+      className: 'btn btn-dark btn-sm',
+      style: 'border-radius:0;margin:0;',
+      innerText: '🔄 Balik Depan / Belakang',
+      onclick: () => {
+        const nextFacing = (modeKamera === 'environment') ? 'user' : 'environment';
+        nyalakanStreamKamera(nextFacing);
+      }
+    });
+
+    const btnJepret = el('button', {
+      type: 'button',
+      className: 'btn btn-warning btn-sm',
+      style: 'border-radius:0;margin:0;',
+      innerText: '📸 Jepret Foto',
+      onclick: () => {
+        if (!vidModal.videoWidth) return;
+        const c = document.createElement('canvas');
+        const maxW = 640;
+        const s = vidModal.videoWidth > maxW ? (maxW / vidModal.videoWidth) : 1;
+        c.width = Math.round(vidModal.videoWidth * s);
+        c.height = Math.round(vidModal.videoHeight * s);
+        const ctx = c.getContext('2d');
+        if (modeKamera === 'user') {
+          ctx.translate(c.width, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(vidModal, 0, 0, c.width, c.height);
+        siapKirimBase64 = c.toDataURL('image/jpeg', 0.7);
+        previewImg.src = siapKirimBase64;
+        previewImg.style.display = 'block';
+        infoFile.style.color = '#0f5132';
+        infoFile.innerText = 'Foto Berhasil Dijepret (' + Math.round(siapKirimBase64.length / 1024) + ' KB)';
+        tutupKameraModal();
+      }
+    });
+
+    const camControls = el('div', { style: 'display:flex;' }, new Array(btnBalikKamera, btnJepret));
+    camWrap.appendChild(vidModal);
+    camWrap.appendChild(camControls);
+
     const inpGaleri = el('input', { type: 'file', accept: 'image/*', style: 'position:fixed;left:-9999px;opacity:0;' });
-
-    const onFilePicked = async (e) => {
+    inpGaleri.onchange = async (e) => {
       const files = e.target.files;
       const f = (files && files.length > 0) ? files.at(0) : null;
-      if (!f) {
-        infoFile.style.color = '#dc3545';
-        infoFile.innerText = 'Gagal menangkap file dari HP. Coba pilih ulang!';
-        return;
-      }
+      if (!f) return;
+      tutupKameraModal();
       sedangBacaFoto = true;
       infoFile.style.color = '#0d6efd';
       infoFile.innerText = 'Memproses foto: ' + f.name + '...';
@@ -373,33 +450,27 @@ function tampilModalCheckoutVisit(namaTujuan) {
           previewImg.src = b64;
           previewImg.style.display = 'block';
           infoFile.style.color = '#0f5132';
-          infoFile.innerText = 'Foto Siap Diunggah: ' + f.name + ' (' + Math.round(b64.length / 1024) + ' KB)';
+          infoFile.innerText = 'Foto Galeri Siap: ' + f.name + ' (' + Math.round(b64.length / 1024) + ' KB)';
         } else {
           siapKirimBase64 = '';
           infoFile.style.color = '#dc3545';
-          infoFile.innerText = 'Format gambar tidak didukung (' + b64 + '). Gunakan foto JPG/PNG!';
+          infoFile.innerText = 'Gagal memuat gambar (' + b64 + ').';
         }
-      } catch (err) {
-        siapKirimBase64 = '';
-        infoFile.style.color = '#dc3545';
-        infoFile.innerText = 'Error baca foto: ' + err.message;
       } finally {
         sedangBacaFoto = false;
       }
     };
-    inpKamera.onchange = onFilePicked;
-    inpGaleri.onchange = onFilePicked;
 
     const btnFotoRow = el('div', { className: 'row-2', style: 'margin-top:4px;' }, new Array(
-      el('button', { type: 'button', className: 'btn btn-primary btn-sm', innerText: '📷 Foto Langsung', onclick: () => inpKamera.click() }),
+      el('button', { type: 'button', className: 'btn btn-primary btn-sm', innerText: '📷 Buka Kamera', onclick: () => nyalakanStreamKamera(modeKamera) }),
       el('button', { type: 'button', className: 'btn btn-outline btn-sm', innerText: '📁 Pilih dari Galeri', onclick: () => inpGaleri.click() })
     ));
 
     card.appendChild(txtNotulen);
     card.appendChild(lblFoto);
-    card.appendChild(inpKamera);
     card.appendChild(inpGaleri);
     card.appendChild(btnFotoRow);
+    card.appendChild(camWrap);
     card.appendChild(infoFile);
     card.appendChild(previewImg);
 
@@ -407,7 +478,7 @@ function tampilModalCheckoutVisit(namaTujuan) {
       type: 'button',
       className: 'btn btn-outline btn-sm',
       innerText: 'Batal',
-      onclick: () => { document.body.removeChild(overlay); resolve(null); }
+      onclick: () => { tutupKameraModal(); document.body.removeChild(overlay); resolve(null); }
     });
 
     const btnSimpan = el('button', {
@@ -422,9 +493,10 @@ function tampilModalCheckoutVisit(namaTujuan) {
           return;
         }
         if (sedangBacaFoto) {
-          infoFile.innerText = 'Tunggu sebentar, foto sedang dikompres...';
+          infoFile.innerText = 'Tunggu sebentar, foto sedang diproses...';
           return;
         }
+        tutupKameraModal();
         document.body.removeChild(overlay);
         resolve({ catatan, fotoBase64: siapKirimBase64 });
       }
@@ -436,6 +508,7 @@ function tampilModalCheckoutVisit(namaTujuan) {
     txtNotulen.focus();
   });
 }
+
 
 function bangunUIUserTabs() {
 const planTab = document.getElementById('user-tab-plan');
