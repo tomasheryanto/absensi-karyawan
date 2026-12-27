@@ -97,7 +97,7 @@
     .bell-item { border: 1px solid #fde68a; background: #fffbeb; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
     @keyframes pulseBell { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
-    .modal-card { background: #fff; width: 100%; max-width: 410px; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.22); animation: popIn 0.15s ease-out; }
+    .modal-card { background: #fff; width: 95%; max-width: 680px; max-height: 92vh; overflow-y: auto; border-radius: 14px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.22); animation: popIn 0.15s ease-out; }
     .modal-title { font-size: 16px; font-weight: bold; color: #0f172a; margin-bottom: 8px; }
     .modal-body { font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 14px; }
     @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -357,15 +357,20 @@ function tampilModalCheckoutVisit(namaTujuan) {
         modalCamStream = null;
       }
       camWrap.style.display = 'none';
+      if (!videoStream) startCamera('video-abs');
     };
 
-    const infoFile = el('div', { style: 'font-size:11px;color:#0f5132;margin:6px 0 6px 0;font-weight:bold;', innerText: 'Belum ada foto diambil (opsional)' });
-    const previewImg = el('img', { style: 'width:100%;max-height:300px;object-fit:contain;background:#000;border-radius:8px;margin-bottom:8px;display:none;border:1px solid #cbd5e1;' });
+    const infoFile = el('div', { style: 'font-size:12px;color:#0f5132;margin:8px 0;font-weight:bold;', innerText: 'Belum ada foto diambil (opsional)' });
+    const previewImg = el('img', { style: 'width:100%;max-height:420px;object-fit:contain;background:#000;border-radius:10px;margin-bottom:10px;display:none;border:1px solid #cbd5e1;' });
 
-    const camWrap = el('div', { style: 'display:none;margin-top:8px;background:#000;border-radius:8px;overflow:hidden;position:relative;' });
-    const vidModal = el('video', { autoplay: 'autoplay', muted: 'muted', playsinline: 'playsinline', style: 'width:100%;max-height:320px;object-fit:cover;display:block;' });
+    const camWrap = el('div', { style: 'display:none;margin-top:8px;background:#000;border-radius:10px;overflow:hidden;position:relative;' });
+    const vidModal = el('video', { autoplay: 'autoplay', muted: 'muted', playsinline: 'playsinline', style: 'width:100%;height:380px;max-height:55vh;object-fit:cover;display:block;' });
 
     const nyalakanStreamKamera = async (targetFacing) => {
+      if (videoStream) {
+        videoStream.getTracks().forEach(t => t.stop());
+        videoStream = null;
+      }
       if (modalCamStream) {
         modalCamStream.getTracks().forEach(t => t.stop());
         modalCamStream = null;
@@ -379,18 +384,19 @@ function tampilModalCheckoutVisit(namaTujuan) {
           modalCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: targetFacing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
           modeKamera = targetFacing;
         } catch (errExact) {
-          modalCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: targetFacing }, audio: false });
+          modalCamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
           modeKamera = targetFacing;
         }
         vidModal.srcObject = modalCamStream;
         vidModal.style.transform = (modeKamera === 'user') ? 'scaleX(-1)' : 'none';
-        infoFile.innerText = 'Mode: Kamera ' + (modeKamera === 'user' ? 'Depan (Selfie)' : 'Belakang') + ' — Tekan Jepret!';
+        infoFile.innerText = 'Mode: Kamera ' + (modeKamera === 'user' ? 'Depan (Selfie)' : 'Belakang') + ' — Tekan Jepret Foto!';
       } catch (err) {
         camWrap.style.display = 'none';
         infoFile.style.color = '#dc3545';
         infoFile.innerText = 'Kamera gagal dibuka: ' + err.message + '. Gunakan Pilih dari Galeri.';
       }
     };
+
 
     const btnBalikKamera = el('button', {
       type: 'button',
