@@ -244,7 +244,7 @@ async function kompresFotoFile(file) {
   try {
     if (typeof createImageBitmap === 'function') {
       const bmp = await createImageBitmap(file);
-      const maxW = 640;
+      const maxW = 1280;
       const scale = bmp.width > maxW ? (maxW / bmp.width) : 1;
       const w = Math.round(bmp.width * scale);
       const h = Math.round(bmp.height * scale);
@@ -253,7 +253,7 @@ async function kompresFotoFile(file) {
       c.height = h;
       c.getContext('2d').drawImage(bmp, 0, 0, w, h);
       if (bmp.close) bmp.close();
-      return c.toDataURL('image/jpeg', 0.65);
+      return c.toDataURL('image/jpeg', 0.85);
     }
   } catch (e) {}
 
@@ -262,13 +262,13 @@ async function kompresFotoFile(file) {
     const img = new Image();
     img.onload = () => {
       const c = document.createElement('canvas');
-      const maxW = 640;
+      const maxW = 1280;
       const s = img.width > maxW ? (maxW / img.width) : 1;
       c.width = Math.round(img.width * s);
       c.height = Math.round(img.height * s);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(u);
-      resolve(c.toDataURL('image/jpeg', 0.65));
+      resolve(c.toDataURL('image/jpeg', 0.85));
     };
     img.onerror = () => {
       URL.revokeObjectURL(u);
@@ -411,7 +411,7 @@ function tampilModalCheckoutVisit(namaTujuan) {
       onclick: () => {
         if (!vidModal.videoWidth) return;
         const c = document.createElement('canvas');
-        const maxW = 640;
+        const maxW = 1280;
         const s = vidModal.videoWidth > maxW ? (maxW / vidModal.videoWidth) : 1;
         c.width = Math.round(vidModal.videoWidth * s);
         c.height = Math.round(vidModal.videoHeight * s);
@@ -421,7 +421,7 @@ function tampilModalCheckoutVisit(namaTujuan) {
           ctx.scale(-1, 1);
         }
         ctx.drawImage(vidModal, 0, 0, c.width, c.height);
-        siapKirimBase64 = c.toDataURL('image/jpeg', 0.7);
+        siapKirimBase64 = c.toDataURL('image/jpeg', 0.85);
         previewImg.src = siapKirimBase64;
         previewImg.style.display = 'block';
         infoFile.style.color = '#0f5132';
